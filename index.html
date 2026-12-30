@@ -574,6 +574,38 @@
                 </button>
               </div>
             </div>
+
+            <!-- Cloud Sync (Firebase Realtime Database) Card -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-200 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-extrabold text-choco">☁️ Cloud Sync (Firebase)</h3>
+                  <p class="text-[10px] text-choco/60">Realtime Database URL — પાંચેય ફોન લાઈવ સિંક માટે</p>
+                </div>
+                <span id="fbStatusPill" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500 inline-block"></span> લોકલ સેવ
+                </span>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-choco/80 mb-1">Firebase Realtime Database URL</label>
+                <input id="setFbUrl" type="url" autocomplete="off"
+                  placeholder="https://...-default-rtdb.asia-southeast1.firebasedatabase.app"
+                  class="w-full rounded-xl border border-tan/40 px-3 py-2 text-xs font-bold text-choco focus:outline-none focus:ring-2 focus:ring-choco" />
+                <p class="text-[10px] text-choco/55 mt-1">સુરક્ષા માટે આ URL ફક્ત આ ફોનમાં સેવ થાય છે (GitHub કોડમાં નહીં).</p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="saveFirebaseUrl()"
+                  class="bg-choco hover:bg-chocoLight text-white font-extrabold py-2.5 rounded-xl shadow text-xs active:scale-[0.98] transition">
+                  💾 કનેક્ટ &amp; સેવ
+                </button>
+                <button type="button" onclick="disconnectFirebase()"
+                  class="bg-creamSoft hover:bg-tanSoft text-choco border border-tan/40 font-extrabold py-2.5 rounded-xl text-xs active:scale-[0.98] transition">
+                  🔌 ડિસ્કનેક્ટ
+                </button>
+              </div>
+            </div>
           </div>
 
         </div>
@@ -797,9 +829,8 @@
   <!-- ZERO-FREEZE APPLICATION LOGIC (ES MODULE)            -->
   <!-- ==================================================== -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
     const STORAGE_KEY = 'choco_bun_nikol_state_v5';
     const PROFILE_KEY = 'choco_bun_active_member_v5';
@@ -868,6 +899,7 @@
       if (Array.isArray(incoming.menuItems) && incoming.menuItems.length) base.menuItems = incoming.menuItems;
       if (Array.isArray(incoming.bunFlavors) && incoming.bunFlavors.length) base.bunFlavors = incoming.bunFlavors;
       if (Array.isArray(incoming.offers)) base.offers = incoming.offers;
+      else if (incoming._rtdbSynced) base.offers = [];
       if (Array.isArray(incoming.team) && incoming.team.length) base.team = incoming.team;
       if (Array.isArray(incoming.transactions)) base.transactions = incoming.transactions;
       if (Array.isArray(incoming.history)) base.history = incoming.history;
@@ -918,10 +950,16 @@
       { role: 'ai', text: 'નમસ્તે! હું તમારો Choco & Bun AI અસિસ્ટન્ટ છું. તમે મને ઓર્ડર ("5 soup અને 2 rabdi"), સ્ટોક ("4 પેકેટ કપ લાવ્યો"), ભાવ બદલવા ("સૂપનો ભાવ ₹45 કર") કે આજનો હિસાબ પૂછી શકો છો.' },
     ];
 
-    // Firebase handles
+    // Firebase handles (Realtime Database via localStorage URL)
+    const FB_URL_KEY = 'choco_bun_fb_url';
+    let fbApp = null;
     let db = null;
     let sharedDocRef = null;
     let firebaseReady = false;
+    let fbConnected = null;
+    let unsubDb = null;
+    let unsubConn = null;
+    let lastLocalWriteAt = 0;
 
     // --- UTILITIES ---
     const uid = (p) => `${p}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
@@ -944,76 +982,179 @@
 
     function setSyncBadge(mode) {
       const el = document.getElementById('syncBadge');
-      if (!el) return;
-      if (mode === 'live') {
-        el.className = 'inline-flex items-center gap-1 font-bold text-emerald-300';
-        el.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> લાઈવ';
-      } else {
-        el.className = 'inline-flex items-center gap-1 font-bold text-amber-200';
-        el.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> લોકલ સેવ';
+      if (el) {
+        if (mode === 'live') {
+          el.className = 'inline-flex items-center gap-1 font-bold text-emerald-300';
+          el.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> લાઈવ';
+        } else {
+          el.className = 'inline-flex items-center gap-1 font-bold text-amber-200';
+          el.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> લોકલ સેવ';
+        }
+      }
+      const pill = document.getElementById('fbStatusPill');
+      if (pill) {
+        if (mode === 'live') {
+          pill.className = 'shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-100 text-profit';
+          pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span> લાઈવ';
+        } else {
+          pill.className = 'shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800';
+          pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 inline-block"></span> લોકલ સેવ';
+        }
       }
     }
 
-    // --- SAVE STATE (LOCAL + FIREBASE BACKGROUND) ---
+    function normalizeFbUrl(raw) {
+      if (!raw || typeof raw !== 'string') return '';
+      const cleaned = raw.trim().replace(/\/+$/, '');
+      if (/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.(firebasedatabase\.app|firebaseio\.com)$/i.test(cleaned)) {
+        return cleaned;
+      }
+      return '';
+    }
+
+    function buildSyncPayload(ts) {
+      return JSON.parse(JSON.stringify({ ...state, _rtdbSynced: true, updatedAt: ts }));
+    }
+
+    async function cleanupFirebase() {
+      if (typeof unsubDb === 'function') {
+        try { unsubDb(); } catch (e) {}
+        unsubDb = null;
+      }
+      if (typeof unsubConn === 'function') {
+        try { unsubConn(); } catch (e) {}
+        unsubConn = null;
+      }
+      firebaseReady = false;
+      fbConnected = null;
+      sharedDocRef = null;
+      db = null;
+      if (fbApp) {
+        try { await deleteApp(fbApp); } catch (e) {}
+        fbApp = null;
+      }
+    }
+
+    // --- SAVE STATE (LOCAL + FIREBASE REALTIME DATABASE BACKGROUND) ---
     function saveSharedState() {
       saveLocalState();
       renderAll();
       if (firebaseReady && sharedDocRef) {
-        setDoc(sharedDocRef, { ...state, updatedAt: Date.now() }).catch(() => {
+        const now = Date.now();
+        lastLocalWriteAt = now;
+        set(sharedDocRef, buildSyncPayload(now)).catch(() => {
           setSyncBadge('local');
         });
       }
     }
 
-    // --- NON-BLOCKING FIREBASE INITIALIZATION WITH 4s FALLBACK ---
-    async function initFirebaseBackground() {
+    async function saveFirebaseUrl() {
+      if (!isMain()) return;
+      const inp = document.getElementById('setFbUrl');
+      const raw = inp ? inp.value : '';
+      const valid = normalizeFbUrl(raw);
+      if (!valid) {
+        showToast('⚠️ સાચી Firebase RTDB URL નાખો (https://...firebasedatabase.app)');
+        return;
+      }
+      try {
+        if (window.localStorage) localStorage.setItem(FB_URL_KEY, valid);
+      } catch (e) {}
+      if (inp) inp.value = valid;
+      showToast('🔄 Firebase સાથે કનેક્ટ થઈ રહ્યું છે...');
+      await initFirebaseBackground(false);
+    }
+
+    async function disconnectFirebase() {
+      if (!isMain()) return;
+      try {
+        if (window.localStorage) localStorage.removeItem(FB_URL_KEY);
+      } catch (e) {}
+      await cleanupFirebase();
+      setSyncBadge('local');
+      const inp = document.getElementById('setFbUrl');
+      if (inp) inp.value = '';
+      showToast('🔌 Firebase ડિસ્કનેક્ટ — હવે લોકલ સેવ મોડ ચાલુ છે');
+    }
+
+    // --- NON-BLOCKING FIREBASE REALTIME DATABASE SYNC WITH 4s FALLBACK ---
+    async function initFirebaseBackground(readUrlParam = true) {
+      await cleanupFirebase();
+
       const fallbackTimer = setTimeout(() => {
         if (!firebaseReady) setSyncBadge('local');
       }, 4000);
 
       try {
-        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+        if (readUrlParam) {
+          const params = new URLSearchParams(window.location.search);
+          const fbParam = params.get('fb');
+          if (fbParam === 'reset') {
+            try { if (window.localStorage) localStorage.removeItem(FB_URL_KEY); } catch (e) {}
+            window.history.replaceState({}, '', window.location.pathname + window.location.hash);
+          } else if (fbParam) {
+            const validParam = normalizeFbUrl(fbParam);
+            if (validParam) {
+              try { if (window.localStorage) localStorage.setItem(FB_URL_KEY, validParam); } catch (e) {}
+              window.history.replaceState({}, '', window.location.pathname + window.location.hash);
+            }
+          }
+        }
+
+        let savedUrl = '';
+        try {
+          savedUrl = window.localStorage ? (localStorage.getItem(FB_URL_KEY) || '') : '';
+        } catch (e) {}
+        savedUrl = normalizeFbUrl(savedUrl);
+
+        if (!savedUrl) {
           clearTimeout(fallbackTimer);
           setSyncBadge('local');
           return;
         }
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'choco-bun-nikol';
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        db = getFirestore(app);
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
+        fbApp = initializeApp({ databaseURL: savedUrl });
+        db = getDatabase(fbApp);
+        sharedDocRef = ref(db, 'choco_bun_state/main');
 
-        if (!auth.currentUser) {
-          clearTimeout(fallbackTimer);
-          setSyncBadge('local');
-          return;
-        }
+        const connectedRef = ref(db, '.info/connected');
+        unsubConn = onValue(connectedRef, (connSnap) => {
+          fbConnected = connSnap.val() === true;
+          if (!firebaseReady) return;
+          setSyncBadge(fbConnected ? 'live' : 'local');
+        });
 
-        sharedDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'choco_bun_state', 'main');
-        onSnapshot(
+        unsubDb = onValue(
           sharedDocRef,
           (snap) => {
             clearTimeout(fallbackTimer);
+            const wasReady = firebaseReady;
             firebaseReady = true;
-            setSyncBadge('live');
+            setSyncBadge(fbConnected !== false ? 'live' : 'local');
+            if (!wasReady && !readUrlParam) {
+              showToast('🟢 Firebase લાઈવ સિંક ચાલુ થઈ ગયું!');
+            }
             if (snap.exists()) {
-              state = mergeState(snap.data());
+              const remoteData = snap.val();
+              if (remoteData && remoteData.updatedAt && remoteData.updatedAt === lastLocalWriteAt) {
+                return;
+              }
+              state = mergeState(remoteData);
               saveLocalState();
               renderAll();
             } else {
-              setDoc(sharedDocRef, { ...state, updatedAt: Date.now() }).catch(() => {});
+              const now = Date.now();
+              lastLocalWriteAt = now;
+              set(sharedDocRef, buildSyncPayload(now)).catch(() => {
+                setSyncBadge('local');
+              });
             }
           },
           () => {
             clearTimeout(fallbackTimer);
             firebaseReady = false;
             setSyncBadge('local');
+            showToast('⚠️ Firebase કનેક્ટ ના થયું — URL અથવા Rules તપાસો');
           }
         );
       } catch (err) {
@@ -2391,6 +2532,11 @@ Only allow admin actions (toggle_offer, update_price) if isAdmin is true; otherw
       document.getElementById('setTgOnExtraStock').checked = tg.onExtraStock !== false;
       document.getElementById('setTgOnLowStock').checked = tg.onLowStock !== false;
       document.getElementById('setTgOnClosing').checked = tg.onClosing !== false;
+      const fbInp = document.getElementById('setFbUrl');
+      if (fbInp && document.activeElement !== fbInp) {
+        try { fbInp.value = window.localStorage ? (localStorage.getItem(FB_URL_KEY) || '') : ''; } catch (e) {}
+      }
+      setSyncBadge((firebaseReady && fbConnected !== false) ? 'live' : 'local');
     }
 
     // --- EXPOSE FUNCTIONS TO WINDOW ---
@@ -2440,6 +2586,8 @@ Only allow admin actions (toggle_offer, update_price) if isAdmin is true; otherw
       saveSecuritySettings,
       saveTelegramSettings,
       sendTelegramTestMessage,
+      saveFirebaseUrl,
+      disconnectFirebase,
       copyWhatsAppReport,
       downloadCSV,
       toggleMonthlyRent,
