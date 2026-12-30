@@ -1,0 +1,2462 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Choco & Bun — આજનો હિસાબ</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FCEAD7',
+            creamSoft: '#FDF5EC',
+            choco: '#4A1C09',
+            chocoLight: '#6B2E14',
+            tan: '#D89A5B',
+            tanSoft: '#F3D8BA',
+            profit: '#15803D',
+            alertRed: '#DC2626',
+            alertBg: '#FEE2E2',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: "Noto Sans Gujarati", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #FCEAD7;
+      color: #4A1C09;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .toggle-checkbox:checked + .toggle-label {
+      background-color: #4A1C09;
+    }
+    .toggle-checkbox:checked + .toggle-label .toggle-dot {
+      transform: translateX(1.25rem);
+    }
+    @keyframes slideUp {
+      from { transform: translateY(14px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.18s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-cream min-h-screen flex justify-center">
+
+  <!-- Mobile-First App Shell -->
+  <div class="w-full max-w-[480px] min-h-screen bg-cream flex flex-col relative shadow-2xl">
+
+    <!-- 1. CLEAN 2-ROW STICKY HEADER -->
+    <header class="sticky top-0 z-30 bg-choco text-white px-3.5 pt-2.5 pb-2.5 rounded-b-2xl shadow-md space-y-2">
+      <!-- Row 1: Brand + Location + Live Status + Telegram Badge -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-tan" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 10h11v4a5 5 0 01-5 5H10a5 5 0 01-5-5v-4z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 11h1.5a2.5 2.5 0 010 5H16" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 6c0-1 1-1.5 1-2.5M12 6c0-1 1-1.5 1-2.5" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base font-extrabold leading-tight tracking-tight">Choco &amp; Bun</h1>
+            <p class="text-[11px] text-tanSoft/90 flex items-center gap-1.5 flex-wrap">
+              <span>ખોડલ ફાર્મ, નિકોલ</span>
+              <span>•</span>
+              <span id="syncBadge" class="inline-flex items-center gap-1 font-bold text-amber-200">
+                <span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> લોકલ સેવ
+              </span>
+              <span id="tgActiveBadge" class="hidden inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-sky-500/25 text-sky-200 text-[10px] font-extrabold" title="Telegram ઓટો-મેસેજ ચાલુ છે">✈️ TG</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Active User Switcher + Undo Button -->
+      <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-white/10">
+        <button id="userChipBtn" onclick="openProfileModal()"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition text-xs font-extrabold">
+          <span id="userChipText">👑 Krunal</span>
+          <svg class="w-3.5 h-3.5 text-tanSoft" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <button id="undoBtn" onclick="undoLastAction()" disabled
+          class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition bg-tan text-choco hover:brightness-105 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a5 5 0 015 5v2M3 10l4-4m-4 4l4 4" />
+          </svg>
+          <span>Undo</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN SCROLLABLE CONTENT -->
+    <main id="mainContent" class="flex-1 px-3.5 pt-3.5 pb-36 space-y-3.5">
+
+      <!-- ========================================= -->
+      <!-- TAB 1: હિસાબ (HOME — ONLY UNIT COUNTS)    -->
+      <!-- ========================================= -->
+      <section id="tab-home" class="space-y-3.5">
+
+        <!-- Top Unit-Count Summary Strip (NO Sales/COGS/Profit here) -->
+        <div id="homeUnitStrip" class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+        <!-- Red Low-Stock Alert Banner -->
+        <div id="lowStockBanner" class="hidden bg-alertBg border border-red-300 rounded-2xl p-3 flex items-center justify-between gap-2 shadow-sm animate-slide-up">
+          <div class="flex items-start gap-2 min-w-0">
+            <div class="w-8 h-8 rounded-xl bg-red-200/70 text-alertRed flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs font-extrabold text-alertRed">⚠️ એલર્ટ: સ્ટોક ઓછો છે!</p>
+              <p id="lowStockText" class="text-[11px] font-semibold text-red-800 leading-snug"></p>
+            </div>
+          </div>
+          <button onclick="switchTab('stock')"
+            class="shrink-0 bg-choco text-white text-[11px] font-extrabold px-3 py-2 rounded-xl shadow active:scale-95 transition">
+            + નવો સ્ટોક
+          </button>
+        </div>
+
+        <!-- Auto-Adjusting Quick Tap Grid -->
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-tan/25">
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-sm font-extrabold text-choco">ઝડપી એન્ટ્રી (Quick Tap)</h2>
+            <span class="text-[11px] font-semibold text-choco/55">1 ટચમાં લાઈવ અપડેટ</span>
+          </div>
+          <div id="quickEntryGrid" class="quick-grid"></div>
+        </div>
+
+        <!-- Compact Live Stock Strip -->
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-tan/25">
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-sm font-extrabold text-choco">લાઈવ સ્ટોક</h2>
+            <button onclick="switchTab('stock')" class="text-[11px] font-bold text-tan hover:underline">બધો સ્ટોક →</button>
+          </div>
+          <div id="miniStockBars" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Recent Live Entries -->
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-tan/25">
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-sm font-extrabold text-choco">છેલ્લી એન્ટ્રી (લાઈવ)</h2>
+            <button onclick="switchTab('report')" class="text-[11px] font-bold text-tan hover:underline">બધો રિપોર્ટ →</button>
+          </div>
+          <div id="recentTxList" class="space-y-2">
+            <p class="text-xs text-choco/50 text-center py-4 font-medium">હજી સુધી કોઈ એન્ટ્રી નથી.</p>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ========================================= -->
+      <!-- TAB 2: સ્ટોક (STOCK — FULLY DYNAMIC)      -->
+      <!-- ========================================= -->
+      <section id="tab-stock" class="hidden space-y-3.5">
+
+        <!-- Admin Quick Add New Stock Item Button -->
+        <div id="stockAdminAddBar" class="hidden">
+          <button onclick="openStockItemModal()"
+            class="w-full bg-choco hover:bg-chocoLight text-white font-extrabold py-3 rounded-2xl shadow text-xs flex items-center justify-center gap-1.5 active:scale-[0.98] transition">
+            <span>➕ નવો સ્ટોક આઈટમ ઉમેરો (👑 Admin)</span>
+          </button>
+        </div>
+
+        <!-- Dynamic Stock Cards Grid -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-tan/25 space-y-3">
+          <h2 class="text-sm font-extrabold text-choco">હાલનો લાઈવ સ્ટોક</h2>
+          <div id="stockCardsGrid" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Packet / Box Calculator -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-tan/25">
+          <h2 class="text-sm font-extrabold text-choco mb-3">નવો સ્ટોક ઉમેરો (પેકેટ / બોક્સ કેલ્ક્યુલેટર)</h2>
+          <form onsubmit="handleAddStockPacket(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-choco/80 mb-1">સ્ટોક આઈટમ પસંદ કરો</label>
+              <select id="stockItemSelect" onchange="onStockItemChange()"
+                class="w-full rounded-xl border border-tan/40 bg-creamSoft px-3 py-2.5 text-sm font-bold text-choco focus:outline-none focus:ring-2 focus:ring-choco">
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label id="stockPackLabel" class="block text-xs font-bold text-choco/80 mb-1">પેકેટ</label>
+                <input id="stockPackets" type="number" min="1" value="4" oninput="updateStockPreview()"
+                  class="w-full rounded-xl border border-tan/40 px-3 py-2.5 text-sm font-bold text-choco focus:outline-none focus:ring-2 focus:ring-choco" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-choco/80 mb-1">1 માં નંગ</label>
+                <input id="stockPerPacket" type="number" min="1" value="25" oninput="updateStockPreview()"
+                  class="w-full rounded-xl border border-tan/40 px-3 py-2.5 text-sm font-bold text-choco focus:outline-none focus:ring-2 focus:ring-choco" />
+              </div>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-center">
+              <p id="stockPreviewText" class="text-xs font-extrabold text-choco">+100 નંગ ઉમેરાશે</p>
+            </div>
+            <button type="submit"
+              class="w-full bg-choco hover:bg-chocoLight text-white font-extrabold py-3 rounded-xl shadow active:scale-[0.98] transition text-sm">
+              + સ્ટોક ઉમેરો
+            </button>
+          </form>
+        </div>
+
+      </section>
+
+      <!-- ========================================= -->
+      <!-- TAB 3: રિપોર્ટ (REPORT & 20% PROFIT SPLIT) -->
+      <!-- ========================================= -->
+      <section id="tab-report" class="hidden space-y-3.5">
+
+        <!-- Financial KPI Summary Cards -->
+        <div id="reportFinancialCards" class="grid grid-cols-3 gap-2.5">
+          <div class="bg-white rounded-2xl p-3 shadow-sm border border-tan/25">
+            <p class="text-[11px] font-bold text-choco/65">કુલ વેચાણ</p>
+            <p id="repTotalSales" class="text-lg font-extrabold text-choco mt-0.5">₹0</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3 shadow-sm border border-tan/25">
+            <p class="text-[11px] font-bold text-choco/65">પડતર (COGS)</p>
+            <p id="repTotalCogs" class="text-lg font-extrabold text-amber-700 mt-0.5">₹0</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3 shadow-sm border border-green-200">
+            <p class="text-[11px] font-bold text-choco/65">ચોખ્ખો નફો</p>
+            <p id="repTotalProfit" class="text-lg font-extrabold text-profit mt-0.5">₹0</p>
+          </div>
+        </div>
+
+        <!-- Privacy Notice when Staff Views Report with Privacy ON -->
+        <div id="reportPrivacyNotice" class="hidden bg-amber-50 border border-amber-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold text-choco/80">
+          🔒 COGS, ચોખ્ખો નફો અને પાર્ટનર ભાગ ફક્ત <strong>Krunal (👑 Main)</strong> માટે છે.
+        </div>
+
+        <!-- Partner Profit Split Card (20% each by default) -->
+        <div id="partnerSplitCard" class="bg-white rounded-2xl p-4 shadow-sm border border-green-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold text-choco">🤝 પાર્ટનર પ્રોફિટ ભાગ</h2>
+            <span id="partnerSplitTotalBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-green-100 text-profit">કુલ: 100%</span>
+          </div>
+          <div id="partnerSplitList" class="grid grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- Item-wise Sales Breakdown Table -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-tan/25">
+          <h2 class="text-sm font-extrabold text-choco mb-3">આજનો આઈટમ મુજબ હિસાબ</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-tan/30 text-[11px] font-extrabold text-choco/70">
+                  <th class="py-2 pr-2">આઈટમ</th>
+                  <th class="py-2 px-1.5 text-center">નંગ</th>
+                  <th id="thSales" class="py-2 px-1.5 text-right">વેચાણ</th>
+                  <th id="thCogs" class="py-2 px-1.5 text-right">COGS</th>
+                  <th id="thProfit" class="py-2 pl-1.5 text-right">નફો</th>
+                </tr>
+              </thead>
+              <tbody id="breakdownBody" class="text-xs divide-y divide-tan/15"></tbody>
+              <tfoot id="breakdownFoot" class="border-t-2 border-choco/20 text-xs font-extrabold"></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- Recent Activity Log -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-tan/25">
+          <h2 class="text-sm font-extrabold text-choco mb-2.5">લાઈવ એક્ટિવિટી લોગ</h2>
+          <div id="fullActivityLog" class="space-y-2 max-h-60 overflow-y-auto no-scrollbar">
+            <p class="text-xs text-choco/50 text-center py-4 font-medium">હજી સુધી કોઈ એન્ટ્રી નથી.</p>
+          </div>
+        </div>
+
+        <!-- Permanent Daily History & Monthly Summary -->
+        <div id="historyCard" class="bg-white rounded-2xl p-4 shadow-sm border border-tan/25 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-extrabold text-choco">📅 કાયમી હિસ્ટ્રી &amp; માસિક નફો</h2>
+              <p class="text-[10px] text-choco/60 font-semibold">નવો દિવસ શરૂ કરવાથી આજનો હિસાબ અહીં સેવ થાય છે</p>
+            </div>
+            <span id="historyDaysBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-creamSoft text-choco border border-tan/30">0 દિવસ</span>
+          </div>
+
+          <div id="monthlySummaryBox" class="bg-creamSoft rounded-2xl p-3 border border-tan/30 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-choco/75">કુલ સેવ થયેલ નફો (+ આજનો):</span>
+              <span id="monthlyGrossProfit" class="font-extrabold text-profit">₹0</span>
+            </div>
+            <label class="flex items-center justify-between gap-2 pt-1.5 border-t border-tan/20 cursor-pointer">
+              <span class="text-[11px] font-bold text-choco">₹10,000 માસિક ભાડું બાદ કરો</span>
+              <input id="rentToggleCheckbox" type="checkbox" onchange="toggleMonthlyRent()" class="w-4 h-4 accent-choco" />
+            </label>
+            <div id="monthlyNetRow" class="hidden flex items-center justify-between text-xs pt-1 border-t border-tan/20">
+              <span class="font-extrabold text-choco">ભાડા બાદ ચોખ્ખો નફો:</span>
+              <span id="monthlyNetProfit" class="font-extrabold text-profit">₹0</span>
+            </div>
+          </div>
+
+          <div id="historyList" class="space-y-2 max-h-52 overflow-y-auto no-scrollbar">
+            <p class="text-xs text-choco/50 text-center py-3 font-medium">હજી સુધી કોઈ જૂનો દિવસ સેવ થયો નથી.</p>
+          </div>
+        </div>
+
+        <!-- Actions: WhatsApp, CSV, Reset Day -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-tan/25 space-y-2.5">
+          <h2 class="text-sm font-extrabold text-choco mb-1">રિપોર્ટ શેર અને નવો દિવસ</h2>
+          <button onclick="copyWhatsAppReport()"
+            class="w-full bg-profit hover:brightness-95 text-white font-extrabold py-3 rounded-xl shadow text-xs active:scale-[0.98] transition">
+            📋 WhatsApp રિપોર્ટ કોપી કરો
+          </button>
+          <a id="waShareLink" href="#" target="_blank" rel="noopener noreferrer"
+            class="block w-full text-center bg-green-50 hover:bg-green-100 text-profit border border-green-200 font-extrabold py-2.5 rounded-xl text-xs transition">
+            💬 સીધો WhatsApp માં શેર કરો
+          </a>
+          <button onclick="downloadCSV()"
+            class="w-full bg-creamSoft hover:bg-tanSoft text-choco border border-tan/40 font-extrabold py-2.5 rounded-xl text-xs active:scale-[0.98] transition">
+            ⬇️ CSV ડાઉનલોડ કરો
+          </button>
+          <button onclick="requestResetDay()"
+            class="w-full bg-alertBg hover:bg-red-200 text-alertRed border border-red-300 font-extrabold py-2.5 rounded-xl text-xs active:scale-[0.98] transition">
+            🔄 નવો દિવસ શરૂ કરો (Admin PIN)
+          </button>
+        </div>
+
+      </section>
+
+      <!-- ========================================= -->
+      <!-- TAB 4: સેટિંગ્સ (100% ADMIN CONTROL)       -->
+      <!-- ========================================= -->
+      <section id="tab-settings" class="hidden space-y-3.5">
+
+        <!-- Active Profile Card -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-tan/25 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold text-choco/60">હાલની પ્રોફાઈલ</p>
+            <p id="settingsActiveUser" class="text-base font-extrabold text-choco mt-0.5">👑 Krunal</p>
+          </div>
+          <button onclick="openProfileModal()"
+            class="px-3.5 py-2 rounded-xl bg-creamSoft hover:bg-tanSoft border border-tan/40 text-xs font-extrabold text-choco active:scale-95 transition">
+            પ્રોફાઈલ બદલો
+          </button>
+        </div>
+
+        <!-- Lock Banner for Non-Admin -->
+        <div id="adminLockBanner" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-tan/30 text-center space-y-3">
+          <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-100 text-choco flex items-center justify-center text-2xl">🔒</div>
+          <div>
+            <h2 class="text-sm font-extrabold text-choco">Admin કંટ્રોલ સેન્ટર લોક છે</h2>
+            <p class="text-xs text-choco/65 mt-1">મેનુ, ઓફર, બટન, સ્ટોક, Telegram અને પાર્ટનર ભાગ બદલવા માટે <strong>Krunal (👑 Main)</strong> નો PIN જરૂરી છે.</p>
+          </div>
+          <button onclick="openPinModal('unlock_admin')"
+            class="px-4 py-2.5 rounded-xl bg-choco text-white text-xs font-extrabold shadow active:scale-95 transition">
+            👑 Krunal (Main) તરીકે અનલોક કરો
+          </button>
+        </div>
+
+        <!-- Admin Control Center (Visible only to Krunal) -->
+        <div id="adminSettingsSection" class="space-y-3.5">
+
+          <!-- 4 Clean Pill Sub-Tabs -->
+          <div class="grid grid-cols-4 gap-1.5 bg-white p-1.5 rounded-2xl shadow-sm border border-tan/25">
+            <button onclick="switchSettingsSubTab('menu')" data-sub="menu" class="sub-tab-btn py-2 rounded-xl text-[11px] font-extrabold bg-choco text-white transition">મેનુ</button>
+            <button onclick="switchSettingsSubTab('offers')" data-sub="offers" class="sub-tab-btn py-2 rounded-xl text-[11px] font-bold text-choco/70 transition">ઓફર &amp; બટન</button>
+            <button onclick="switchSettingsSubTab('stock')" data-sub="stock" class="sub-tab-btn py-2 rounded-xl text-[11px] font-bold text-choco/70 transition">સ્ટોક</button>
+            <button onclick="switchSettingsSubTab('team')" data-sub="team" class="sub-tab-btn py-2 rounded-xl text-[11px] font-bold text-choco/70 transition">ટીમ &amp; TG</button>
+          </div>
+
+          <!-- SUB-TAB 1: મેનુ (Menu Items & Maska Bun Flavors) -->
+          <div id="sub-menu" class="space-y-3.5">
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-tan/25 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-choco">મેનુ આઈટમ્સ</h3>
+                <button onclick="openMenuItemModal()" class="px-3 py-1.5 rounded-xl bg-choco text-white text-[11px] font-extrabold active:scale-95">+ નવી આઈટમ</button>
+              </div>
+              <div id="settingsMenuList" class="space-y-2"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-tan/25 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-choco">🍔 મસ્કા બન ફ્લેવર્સ</h3>
+                <button onclick="openFlavorModal()" class="px-3 py-1.5 rounded-xl bg-choco text-white text-[11px] font-extrabold active:scale-95">+ નવો ફ્લેવર</button>
+              </div>
+              <div id="settingsFlavorList" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <!-- SUB-TAB 2: ઓફર & બટન -->
+          <div id="sub-offers" class="hidden space-y-3.5">
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-tan/25 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-choco">🔥 ખાસ ઓફર / કોમ્બો</h3>
+                <button onclick="openOfferModal()" class="px-3 py-1.5 rounded-xl bg-choco text-white text-[11px] font-extrabold active:scale-95">+ નવી ઓફર</button>
+              </div>
+              <div id="settingsOfferList" class="space-y-2"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-tan/25 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-extrabold text-choco">સેલ્સ ક્વિક બટન (+2, +3, +5)</h3>
+                  <p class="text-[11px] text-choco/60">સૂપ, પાણી, મસ્કા બન અને નવી આઈટમ માટે</p>
+                </div>
+                <div class="relative inline-block shrink-0">
+                  <input type="checkbox" id="setShowSalesQuick" class="toggle-checkbox sr-only" />
+                  <label for="setShowSalesQuick" class="toggle-label block w-12 h-7 rounded-full bg-stone-300 cursor-pointer transition-colors relative">
+                    <span class="toggle-dot absolute left-1 top-1 w-5 h-5 rounded-full bg-white shadow transition-transform"></span>
+                  </label>
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-choco/80 mb-1">બટન નંબરો (કોમા થી અલગ લખો — ઉદા: 2, 3, 5)</label>
+                <input id="setSalesQuickNums" type="text" placeholder="2, 3, 5"
+                  class="w-full rounded-xl border border-tan/40 px-3 py-2 text-sm font-bold text-choco focus:outline-none focus:ring-2 focus:ring-choco" />
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-tan/25 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-extrabold text-choco">એક્સ્ટ્રા ક્વિક બટન (-1, -2, -5)</h3>
+                  <p class="text-[11px] text-choco/60">એક્સ્ટ્રા કપ / ચમચી શીટ માટે</p>
+                </div>
+                <div class="relative inline-block shrink-0">
+                  <input type="checkbox" id="setShowExtraQuick" class="toggle-checkbox sr-only" />
+                  <label for="setShowExtraQuick" class="toggle-label block w-12 h-7 rounded-full bg-stone-300 cursor-pointer transition-colors relative">
+                    <span class="toggle-dot absolute left-1 top-1 w-5 h-5 rounded-full bg-white shadow transition-transform"></span>
+                  </label>
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-choco/80 mb-1">એક્સ્ટ્રા બટન નંબરો (કોમા થી અલગ — ઉદા: 1, 2, 5)</label>
+                <input id="setExtraQuickNums" type="text" placeholder="1, 2, 5"
+                  class="w-full rounded-xl border border-tan/40 px-3 py-2 text-sm font-bold text-choco focus:outline-none focus:ring-2 focus:ring-choco" />
+              </div>
+            </div>
+
+            <button onclick="saveQuickButtonsConfig()"
+              class="w-full bg-choco hover:bg-chocoLight text-white font-extrabold py-3 rounded-2xl shadow text-xs active:scale-[0.98] transition">
+              💾 બટન સેટિંગ્સ સેવ કરો
+            </button>
+          </div>
+
+          <!-- SUB-TAB 3: સ્ટોક -->
+          <div id="sub-stock" class="hidden space-y-3.5">
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-tan/25 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-choco">📦 સ્ટોક આઈટમ્સ કંટ્રોલ</h3>
+                <button onclick="openStockItemModal()" class="px-3 py-1.5 rounded-xl bg-choco text-white text-[11px] font-extrabold active:scale-95">+ નવો સ્ટોક</button>
+              </div>
+              <div id="settingsStockList" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <!-- SUB-TAB 4: ટીમ, ભાગ, સુરક્ષા & Telegram -->
+          <div id="sub-team" class="hidden space-y-3.5">
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-tan/25 space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-sm font-extrabold text-choco">👥 ટીમ અને પ્રોફિટ ભાગ (%)</h3>
+                  <p id="teamPercentTotalText" class="text-[11px] font-extrabold text-profit mt-0.5">કુલ ભાગ: 100%</p>
+                </div>
+                <button onclick="openTeamMemberModal()" class="px-3 py-1.5 rounded-xl bg-choco text-white text-[11px] font-extrabold active:scale-95">+ નવો સભ્ય</button>
+              </div>
+              <div id="settingsTeamList" class="space-y-2"></div>
+            </div>
+
+            <!-- Privacy & PIN -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-tan/25 space-y-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-xs font-extrabold text-choco">ફક્ત Main (Krunal) ને COGS/નફો અને ભાગ બતાવો</h3>
+                  <p class="text-[10px] text-choco/60">ON કરવાથી અન્ય સભ્યોને રિપોર્ટમાં ફક્ત નંગ દેખાશે</p>
+                </div>
+                <div class="relative inline-block shrink-0">
+                  <input type="checkbox" id="setHideProfit" class="toggle-checkbox sr-only" />
+                  <label for="setHideProfit" class="toggle-label block w-12 h-7 rounded-full bg-stone-300 cursor-pointer transition-colors relative">
+                    <span class="toggle-dot absolute left-1 top-1 w-5 h-5 rounded-full bg-white shadow transition-transform"></span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-tan/20">
+                <label class="block text-[11px] font-bold text-choco/80 mb-1">Admin PIN (4 અંક)</label>
+                <input id="setAdminPin" type="text" inputmode="numeric" maxlength="4" placeholder="1234"
+                  class="w-full rounded-xl border border-tan/40 px-3 py-2 text-sm font-bold text-choco tracking-widest" />
+              </div>
+
+              <button onclick="saveSecuritySettings()"
+                class="w-full bg-choco hover:bg-chocoLight text-white font-extrabold py-3 rounded-xl shadow text-xs active:scale-[0.98] transition">
+                💾 સુરક્ષા સેટિંગ્સ સેવ કરો
+              </button>
+            </div>
+
+            <!-- Telegram Group Auto-Notifications Card -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-200 space-y-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-extrabold text-choco">✈️ Telegram ગ્રુપ ઓટો-મેસેજ</h3>
+                  <p class="text-[10px] text-choco/60">1 વાર સેટ કરો — પાંચેય ફોનથી ઓટોમેટિક મેસેજ જશે</p>
+                </div>
+                <div class="relative inline-block shrink-0">
+                  <input type="checkbox" id="setTgEnabled" class="toggle-checkbox sr-only" />
+                  <label for="setTgEnabled" class="toggle-label block w-12 h-7 rounded-full bg-stone-300 cursor-pointer transition-colors relative">
+                    <span class="toggle-dot absolute left-1 top-1 w-5 h-5 rounded-full bg-white shadow transition-transform"></span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="space-y-2.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-choco/80 mb-1">Bot Token (@BotFather માંથી)</label>
+                  <input id="setTgToken" type="password" autocomplete="off" placeholder="123456789:ABCdefGHIjklMNO..."
+                    class="w-full rounded-xl border border-tan/40 px-3 py-2 text-xs font-bold text-choco focus:outline-none focus:ring-2 focus:ring-choco" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-choco/80 mb-1">Group Chat ID (ઉદા: -100xxxxxxxxxx)</label>
+                  <input id="setTgChatId" type="text" autocomplete="off" placeholder="-1001234567890"
+                    class="w-full rounded-xl border border-tan/40 px-3 py-2 text-xs font-bold text-choco focus:outline-none focus:ring-2 focus:ring-choco" />
+                </div>
+              </div>
+
+              <div class="bg-creamSoft/80 rounded-2xl p-3 border border-tan/25 space-y-2">
+                <p class="text-[11px] font-extrabold text-choco/80">કયા મેસેજ ઓટોમેટિક મોકલવા?</p>
+                <label class="flex items-center justify-between gap-2 cursor-pointer">
+                  <span class="text-xs font-bold text-choco">દરેક ઓર્ડર / એન્ટ્રી</span>
+                  <input id="setTgOnSale" type="checkbox" class="w-4 h-4 accent-choco" />
+                </label>
+                <label class="flex items-center justify-between gap-2 cursor-pointer">
+                  <span class="text-xs font-bold text-choco">એક્સ્ટ્રા કપ/ચમચી અને નવો સ્ટોક</span>
+                  <input id="setTgOnExtraStock" type="checkbox" class="w-4 h-4 accent-choco" />
+                </label>
+                <label class="flex items-center justify-between gap-2 cursor-pointer">
+                  <span class="text-xs font-bold text-choco">લો-સ્ટોક એલર્ટ (25 કપ / 15 બન / 12 પાણી)</span>
+                  <input id="setTgOnLowStock" type="checkbox" class="w-4 h-4 accent-choco" />
+                </label>
+                <label class="flex items-center justify-between gap-2 cursor-pointer">
+                  <span class="text-xs font-bold text-choco">દિવસ બંધ / ક્લોઝિંગ રિપોર્ટ</span>
+                  <input id="setTgOnClosing" type="checkbox" class="w-4 h-4 accent-choco" />
+                </label>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="saveTelegramSettings()"
+                  class="bg-choco hover:bg-chocoLight text-white font-extrabold py-2.5 rounded-xl shadow text-xs active:scale-[0.98] transition">
+                  💾 Telegram સેવ કરો
+                </button>
+                <button type="button" onclick="sendTelegramTestMessage()"
+                  class="bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-extrabold py-2.5 rounded-xl text-xs active:scale-[0.98] transition">
+                  🧪 ટેસ્ટ મેસેજ મોકલો
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FIXED SMART COMMAND + VOICE BAR -->
+    <div id="commandBarWrap" class="fixed bottom-16 left-1/2 -translate-x-1/2 w-full max-w-[480px] px-3 py-2 bg-cream/95 backdrop-blur border-t border-tan/25 z-20">
+      <form onsubmit="handleCommandSubmit(event)" class="flex items-center gap-1.5">
+        <button type="button" id="micBtn" onclick="startVoiceCommand()" aria-label="Voice input"
+          class="w-10 h-10 rounded-2xl bg-white border border-tan/40 text-choco flex items-center justify-center shrink-0 shadow-sm active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8" />
+          </svg>
+        </button>
+        <input id="cmdInput" type="text" autocomplete="off"
+          placeholder='AI ને કહો: "5 soup", "2 rabdi", "ભાવ ₹45 કર"...'
+          class="flex-1 min-w-0 bg-white border border-tan/40 rounded-2xl px-3 py-2.5 text-xs font-semibold text-choco placeholder:text-choco/40 shadow-sm focus:outline-none focus:ring-2 focus:ring-choco" />
+        <button type="button" onclick="openAIDrawer()" aria-label="Open Gemini AI Assistant"
+          class="h-10 px-2.5 rounded-2xl bg-gradient-to-br from-amber-300 to-tan text-choco font-extrabold text-xs flex items-center justify-center gap-1 shrink-0 shadow-sm active:scale-95 transition">
+          <span>✨ AI</span>
+        </button>
+        <button type="submit" id="cmdSendBtn" aria-label="Send command"
+          class="w-10 h-10 rounded-2xl bg-choco text-white flex items-center justify-center shrink-0 shadow active:scale-95 transition">
+          <svg class="w-4 h-4 rotate-45 -ml-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-6 6m6-6l6 6" />
+          </svg>
+        </button>
+      </form>
+    </div>
+
+    <!-- 4-TAB BOTTOM NAVIGATION BAR -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] h-16 bg-white border-t border-tan/25 grid grid-cols-4 z-30 shadow-[0_-4px_12px_rgba(74,28,9,0.06)]">
+      <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-choco font-extrabold">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z" />
+        </svg>
+        <span class="text-[11px]">હિસાબ</span>
+      </button>
+      <button onclick="switchTab('stock')" data-tab="stock" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-choco/50 font-semibold">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+        </svg>
+        <span class="text-[11px]">સ્ટોક</span>
+      </button>
+      <button onclick="switchTab('report')" data-tab="report" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-choco/50 font-semibold">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-6m4 6V7m4 10v-3M5 21h14" />
+        </svg>
+        <span class="text-[11px]">રિપોર્ટ</span>
+      </button>
+      <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-choco/50 font-semibold">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317a1.724 1.724 0 013.35 0l.234 1.17a1.724 1.724 0 002.186 1.298l1.135-.39a1.724 1.724 0 011.675 2.9l-.842.843a1.724 1.724 0 000 2.44l.842.842a1.724 1.724 0 01-1.675 2.9l-1.135-.39a1.724 1.724 0 00-2.186 1.298l-.234 1.17a1.724 1.724 0 01-3.35 0l-.234-1.17a1.724 1.724 0 00-2.186-1.298l-1.135.39a1.724 1.724 0 01-1.675-2.9l.842-.842a1.724 1.724 0 000-2.44l-.842-.843a1.724 1.724 0 011.675-2.9l1.135.39a1.724 1.724 0 002.186-1.298l.234-1.17z" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+        <span class="text-[11px]">સેટિંગ્સ</span>
+      </button>
+    </nav>
+
+    <!-- ========================================= -->
+    <!-- MODALS & BOTTOM SHEETS                    -->
+    <!-- ========================================= -->
+
+    <!-- Profile Selector Modal -->
+    <div id="profileModal" onclick="if(event.target===this) closeProfileModal()" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+      <div class="w-full max-w-sm bg-white rounded-3xl p-5 space-y-4 shadow-2xl animate-slide-up">
+        <div class="text-center">
+          <div class="w-12 h-12 mx-auto rounded-2xl bg-cream text-2xl flex items-center justify-center mb-2">☕</div>
+          <h3 class="text-lg font-extrabold text-choco">તમે કોણ છો?</h3>
+          <p class="text-xs text-choco/65 mt-0.5">Choco &amp; Bun ટીમમાંથી તમારું નામ પસંદ કરો</p>
+        </div>
+        <div id="profileModalButtons" class="space-y-2"></div>
+        <button id="closeProfileBtn" onclick="closeProfileModal()" class="w-full py-2 text-xs font-bold text-choco/60">રદ કરો</button>
+      </div>
+    </div>
+
+    <!-- Admin PIN Modal -->
+    <div id="pinModal" onclick="if(event.target===this) closePinModal()" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+      <div class="w-full max-w-xs bg-white rounded-3xl p-5 space-y-4 text-center shadow-2xl animate-slide-up">
+        <div>
+          <span class="text-3xl">👑</span>
+          <h3 class="text-base font-extrabold text-choco mt-1">Admin PIN</h3>
+          <p class="text-xs text-choco/60 mt-0.5">4-અંકનો Admin PIN નાખો (ડિફોલ્ટ: 1234)</p>
+        </div>
+        <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••"
+          class="w-full text-center text-2xl tracking-[0.5em] font-extrabold rounded-2xl border-2 border-tan/50 bg-creamSoft py-3 text-choco focus:outline-none focus:border-choco" />
+        <p id="pinError" class="hidden text-xs font-bold text-alertRed">ખોટો PIN! ફરી પ્રયત્ન કરો.</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="closePinModal()" class="py-2.5 rounded-xl bg-creamSoft text-choco text-xs font-extrabold">રદ કરો</button>
+          <button onclick="verifyAdminPin()" class="py-2.5 rounded-xl bg-choco text-white text-xs font-extrabold">અનલોક કરો</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Quantity Stepper Modal -->
+    <div id="stepperModal" onclick="if(event.target===this) closeStepperModal()" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4">
+      <div class="w-full max-w-xs bg-white rounded-3xl p-5 space-y-4 text-center shadow-2xl animate-slide-up">
+        <div>
+          <h3 id="stepperTitle" class="text-base font-extrabold text-choco">નંગ પસંદ કરો</h3>
+          <p id="stepperSub" class="text-xs text-choco/60 mt-0.5">તમારી મરજી મુજબ નંગ નાખો</p>
+        </div>
+        <div class="flex items-center justify-center gap-4">
+          <button type="button" onclick="adjustStepper(-1)"
+            class="w-12 h-12 rounded-2xl bg-creamSoft border border-tan/40 text-2xl font-extrabold text-choco active:scale-90 transition">−</button>
+          <input id="stepperInput" type="number" min="1" value="1"
+            class="w-20 text-center text-3xl font-extrabold text-choco bg-creamSoft/60 rounded-2xl py-2 border border-tan/30 focus:outline-none focus:ring-2 focus:ring-choco" />
+          <button type="button" onclick="adjustStepper(1)"
+            class="w-12 h-12 rounded-2xl bg-choco text-white text-2xl font-extrabold active:scale-90 transition">+</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="closeStepperModal()" class="py-2.5 rounded-xl bg-creamSoft text-choco text-xs font-extrabold">રદ કરો</button>
+          <button onclick="confirmStepper()" class="py-2.5 rounded-xl bg-choco text-white text-xs font-extrabold">ઉમેરો ✓</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Maska Bun Flavors Bottom Sheet -->
+    <div id="bunModal" onclick="if(event.target===this) closeBunModal()" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end justify-center">
+      <div class="w-full max-w-[480px] bg-white rounded-t-3xl p-4 pb-6 space-y-3 max-h-[84vh] overflow-y-auto no-scrollbar animate-slide-up">
+        <div class="flex items-center justify-between pb-1 border-b border-tan/20">
+          <div>
+            <h3 class="text-base font-extrabold text-choco">🍔 મસ્કા બન ફ્લેવર્સ</h3>
+            <p class="text-[11px] text-choco/60 font-medium">બધાનો સ્ટોક એક જ મસ્કા બન કાઉન્ટરમાંથી કપાશે</p>
+          </div>
+          <button onclick="closeBunModal()" class="w-8 h-8 rounded-full bg-creamSoft text-choco font-extrabold flex items-center justify-center">✕</button>
+        </div>
+        <div id="bunFlavorList" class="space-y-2.5"></div>
+      </div>
+    </div>
+
+    <!-- Extra / Wastage Bottom Sheet -->
+    <div id="extraModal" onclick="if(event.target===this) closeExtraModal()" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end justify-center">
+      <div class="w-full max-w-[480px] bg-white rounded-t-3xl p-4 pb-6 space-y-3 max-h-[82vh] overflow-y-auto no-scrollbar animate-slide-up">
+        <div class="flex items-center justify-between pb-1 border-b border-tan/20">
+          <div>
+            <h3 class="text-base font-extrabold text-choco">🥄 એક્સ્ટ્રા / વેસ્ટેજ</h3>
+            <p class="text-[11px] text-choco/60 font-medium">સ્ટોક બાદ થશે અને પડતર આજના COGS માં ઉમેરાશે</p>
+          </div>
+          <button onclick="closeExtraModal()" class="w-8 h-8 rounded-full bg-creamSoft text-choco font-extrabold flex items-center justify-center">✕</button>
+        </div>
+        <div id="extraItemsList" class="space-y-2.5"></div>
+      </div>
+    </div>
+
+    <!-- Generic Form Modal (Add/Edit Menu, Flavor, Offer, Stock, Team Member) -->
+    <div id="editorModal" onclick="if(event.target===this) closeEditorModal()" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+      <div class="w-full max-w-sm bg-white rounded-3xl p-5 space-y-3.5 max-h-[88vh] overflow-y-auto no-scrollbar shadow-2xl animate-slide-up">
+        <div class="flex items-center justify-between pb-1 border-b border-tan/20">
+          <h3 id="editorModalTitle" class="text-base font-extrabold text-choco">એડિટ કરો</h3>
+          <button onclick="closeEditorModal()" class="w-8 h-8 rounded-full bg-creamSoft text-choco font-extrabold flex items-center justify-center">✕</button>
+        </div>
+        <form id="editorForm" onsubmit="submitEditorForm(event)" class="space-y-3">
+          <div id="editorFormFields" class="space-y-3"></div>
+          <div class="grid grid-cols-2 gap-2 pt-2">
+            <button type="button" onclick="closeEditorModal()" class="py-2.5 rounded-xl bg-creamSoft text-choco text-xs font-extrabold">રદ કરો</button>
+            <button type="submit" class="py-2.5 rounded-xl bg-choco text-white text-xs font-extrabold">સેવ કરો ✓</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Reset Day Confirmation Modal -->
+    <div id="resetModal" onclick="if(event.target===this) closeResetModal()" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4">
+      <div class="w-full max-w-xs bg-white rounded-3xl p-5 space-y-4 text-center animate-slide-up shadow-xl">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-alertBg text-alertRed flex items-center justify-center text-2xl">🔄</div>
+        <div>
+          <h3 class="text-base font-extrabold text-choco">નવો દિવસ શરૂ કરવો છે?</h3>
+          <p class="text-xs text-choco/65 mt-1">આજનો હિસાબ કાયમી હિસ્ટ્રીમાં સેવ થઈ જશે અને આજના નંગ 0 થશે. હાલનો સ્ટોક અને સેટિંગ્સ સુરક્ષિત રહેશે.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="closeResetModal()" class="py-2.5 rounded-xl bg-creamSoft text-choco text-xs font-extrabold">રદ કરો</button>
+          <button onclick="confirmResetToday()" class="py-2.5 rounded-xl bg-alertRed text-white text-xs font-extrabold">હા, સેવ &amp; રીસેટ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gemini AI Assistant Chat Drawer -->
+    <div id="aiDrawerModal" onclick="if(event.target===this) closeAIDrawer()" class="hidden fixed inset-0 z-50 bg-black/55 flex items-end justify-center">
+      <div class="w-full max-w-[480px] h-[82vh] bg-cream rounded-t-3xl flex flex-col overflow-hidden shadow-2xl animate-slide-up">
+        <div class="bg-choco text-white px-4 py-3 flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-tan text-choco flex items-center justify-center text-base font-extrabold">✨</span>
+            <div>
+              <h3 class="text-sm font-extrabold leading-tight">Choco &amp; Bun AI અસિસ્ટન્ટ</h3>
+              <p class="text-[10px] text-tanSoft">સીધો બદલાવ, સેલ એન્ટ્રી કે હિસાબ પૂછો</p>
+            </div>
+          </div>
+          <button onclick="closeAIDrawer()" class="w-8 h-8 rounded-full bg-white/15 text-white font-extrabold flex items-center justify-center">✕</button>
+        </div>
+
+        <div class="px-3 py-2 bg-white/80 border-b border-tan/25 flex gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+          <button type="button" onclick="sendAIPromptChip('આજનો નફો કેટલો થયો?')" class="shrink-0 px-2.5 py-1 rounded-full bg-creamSoft border border-tan/40 text-[11px] font-bold text-choco">📊 આજનો નફો?</button>
+          <button type="button" onclick="sendAIPromptChip('કયો સ્ટોક ઓછો છે?')" class="shrink-0 px-2.5 py-1 rounded-full bg-creamSoft border border-tan/40 text-[11px] font-bold text-choco">📦 કયો સ્ટોક ઓછો?</button>
+          <button type="button" onclick="sendAIPromptChip('5 soup અને 2 rabdi ઉમેર')" class="shrink-0 px-2.5 py-1 rounded-full bg-creamSoft border border-tan/40 text-[11px] font-bold text-choco">🍲 5 soup ઉમેર</button>
+          <button type="button" onclick="sendAIPromptChip('3 સૂપ = ₹100 ઓફર બંધ કર')" class="shrink-0 px-2.5 py-1 rounded-full bg-creamSoft border border-tan/40 text-[11px] font-bold text-choco">🔥 ઓફર બંધ કર</button>
+        </div>
+
+        <div id="aiChatMessages" class="flex-1 overflow-y-auto p-3.5 space-y-2.5 no-scrollbar"></div>
+
+        <form onsubmit="handleAIDrawerSubmit(event)" class="p-3 bg-white border-t border-tan/25 flex items-center gap-2 shrink-0">
+          <input id="aiDrawerInput" type="text" autocomplete="off"
+            placeholder='અહીં લખો: "સૂપનો ભાવ ₹45 કર" અથવા "4 પેકેટ કપ લાવ્યો"...'
+            class="flex-1 min-w-0 bg-creamSoft border border-tan/40 rounded-2xl px-3.5 py-2.5 text-xs font-semibold text-choco placeholder:text-choco/45 focus:outline-none focus:ring-2 focus:ring-choco" />
+          <button type="submit" id="aiDrawerSendBtn"
+            class="px-4 py-2.5 rounded-2xl bg-choco text-white text-xs font-extrabold shadow active:scale-95 transition shrink-0">
+            મોકલો
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-50 bg-choco text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-lg whitespace-nowrap max-w-[92vw] truncate animate-slide-up"></div>
+
+  </div>
+
+  <!-- ==================================================== -->
+  <!-- ZERO-FREEZE APPLICATION LOGIC (ES MODULE)            -->
+  <!-- ==================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const STORAGE_KEY = 'choco_bun_nikol_state_v5';
+    const PROFILE_KEY = 'choco_bun_active_member_v5';
+
+    // --- 1. COMPLETE DEFAULT STATE ---
+    const DEFAULT_STATE = {
+      stockItems: [
+        { id: 'cup', emoji: '🥤', name: '200ml રિપલ કપ', qty: 100, baseline: 100, packSize: 25, unitLabel: 'પેકેટ', alertLimit: 25, unitCost: 2, showInExtra: true },
+        { id: 'spoon', emoji: '🥄', name: 'ચમચી (Spoons)', qty: 100, baseline: 100, packSize: 50, unitLabel: 'પેકેટ', alertLimit: 25, unitCost: 1, showInExtra: true },
+        { id: 'bun', emoji: '🍔', name: 'મસ્કા બન', qty: 50, baseline: 50, packSize: 12, unitLabel: 'પેકેટ', alertLimit: 15, unitCost: 7, showInExtra: false },
+        { id: 'water', emoji: '💧', name: 'પાણીની બોટલ', qty: 48, baseline: 48, packSize: 24, unitLabel: 'બોક્સ', alertLimit: 12, unitCost: 6, showInExtra: false },
+      ],
+      menuItems: [
+        { id: 'soup', emoji: '🍲', name: 'સૂપ', price: 40, cogs: 15, active: true, deductions: [{ stockId: 'cup', qty: 1 }, { stockId: 'spoon', qty: 1 }] },
+        { id: 'water_bottle', emoji: '💧', name: 'પાણીની બોટલ', price: 10, cogs: 6, active: true, deductions: [{ stockId: 'water', qty: 1 }] },
+      ],
+      bunFlavors: [
+        { id: 'butter', name: 'Butter Maskabun', price: 29, cogs: 12 },
+        { id: 'jam', name: 'Fruit Jam', price: 39, cogs: 16 },
+        { id: 'pineapple', name: 'Pineapple', price: 39, cogs: 16 },
+        { id: 'chocolate', name: 'Chocolate', price: 49, cogs: 20 },
+        { id: 'rabdi', name: 'Rabdi', price: 49, cogs: 22 },
+        { id: 'choco_rabdi', name: 'Chocolate Rabdi', price: 59, cogs: 26 },
+      ],
+      offers: [
+        { id: 'offer_3soup', emoji: '🔥', name: '3 સૂપ = ₹100', price: 100, cogs: 45, active: true, unitGroup: 'soup', unitCount: 3, deductions: [{ stockId: 'cup', qty: 3 }, { stockId: 'spoon', qty: 3 }] },
+      ],
+      team: [
+        { id: 'krunal', name: 'Krunal', isMain: true, profitPercent: 20 },
+        { id: 'pinky', name: 'Pinky', isMain: false, profitPercent: 20 },
+        { id: 'avani', name: 'Avani', isMain: false, profitPercent: 20 },
+        { id: 'mansi', name: 'Mansi', isMain: false, profitPercent: 20 },
+        { id: 'ashish', name: 'Ashish', isMain: false, profitPercent: 20 },
+      ],
+      transactions: [],
+      history: [],
+      settings: {
+        showSalesQuick: true,
+        salesQuickNums: [2, 3, 5],
+        showExtraQuick: true,
+        extraQuickNums: [1, 2, 5],
+        hideProfitForStaff: false,
+        adminPin: '1234',
+        deductMonthlyRent: false,
+        telegram: {
+          enabled: false,
+          botToken: '',
+          chatId: '',
+          onSale: true,
+          onExtraStock: true,
+          onLowStock: true,
+          onClosing: true,
+        },
+      },
+    };
+
+    // --- SAFE DEEP MERGE ---
+    function clone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function mergeState(incoming) {
+      const base = clone(DEFAULT_STATE);
+      if (!incoming || typeof incoming !== 'object') return base;
+      if (Array.isArray(incoming.stockItems) && incoming.stockItems.length) base.stockItems = incoming.stockItems;
+      if (Array.isArray(incoming.menuItems) && incoming.menuItems.length) base.menuItems = incoming.menuItems;
+      if (Array.isArray(incoming.bunFlavors) && incoming.bunFlavors.length) base.bunFlavors = incoming.bunFlavors;
+      if (Array.isArray(incoming.offers)) base.offers = incoming.offers;
+      if (Array.isArray(incoming.team) && incoming.team.length) base.team = incoming.team;
+      if (Array.isArray(incoming.transactions)) base.transactions = incoming.transactions;
+      if (Array.isArray(incoming.history)) base.history = incoming.history;
+      if (incoming.settings && typeof incoming.settings === 'object') {
+        base.settings = {
+          ...base.settings,
+          ...incoming.settings,
+          salesQuickNums: Array.isArray(incoming.settings.salesQuickNums) ? incoming.settings.salesQuickNums : base.settings.salesQuickNums,
+          extraQuickNums: Array.isArray(incoming.settings.extraQuickNums) ? incoming.settings.extraQuickNums : base.settings.extraQuickNums,
+          telegram: {
+            ...base.settings.telegram,
+            ...(incoming.settings.telegram || {}),
+          },
+        };
+      }
+      return base;
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = window.localStorage ? localStorage.getItem(STORAGE_KEY) : null;
+        if (raw) return mergeState(JSON.parse(raw));
+      } catch (e) { /* ignore storage restrictions */ }
+      return clone(DEFAULT_STATE);
+    }
+
+    function saveLocalState() {
+      try {
+        if (window.localStorage) localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) { /* ignore */ }
+    }
+
+    // --- RUNTIME STATE ---
+    let state = loadLocalState();
+    let activeMemberId = 'krunal';
+    try {
+      const savedMember = window.localStorage ? localStorage.getItem(PROFILE_KEY) : null;
+      if (savedMember && state.team.some((m) => m.id === savedMember)) activeMemberId = savedMember;
+    } catch (e) { /* ignore */ }
+
+    let currentTab = 'home';
+    let currentSettingsSubTab = 'menu';
+    let pendingPinAction = null;
+    let stepperContext = null;
+    let editorContext = null;
+    let toastTimer = null;
+    let aiChatHistory = [
+      { role: 'ai', text: 'નમસ્તે! હું તમારો Choco & Bun AI અસિસ્ટન્ટ છું. તમે મને ઓર્ડર ("5 soup અને 2 rabdi"), સ્ટોક ("4 પેકેટ કપ લાવ્યો"), ભાવ બદલવા ("સૂપનો ભાવ ₹45 કર") કે આજનો હિસાબ પૂછી શકો છો.' },
+    ];
+
+    // Firebase handles
+    let db = null;
+    let sharedDocRef = null;
+    let firebaseReady = false;
+
+    // --- UTILITIES ---
+    const uid = (p) => `${p}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const fmtMoney = (n) => {
+      const num = Number(n) || 0;
+      return `₹${Number.isInteger(num) ? num : num.toFixed(1)}`;
+    };
+    const nowTimeStr = () => new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+    const getActiveMember = () => state.team.find((m) => m.id === activeMemberId) || state.team[0];
+    const isMain = () => !!getActiveMember()?.isMain;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function setSyncBadge(mode) {
+      const el = document.getElementById('syncBadge');
+      if (!el) return;
+      if (mode === 'live') {
+        el.className = 'inline-flex items-center gap-1 font-bold text-emerald-300';
+        el.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> લાઈવ';
+      } else {
+        el.className = 'inline-flex items-center gap-1 font-bold text-amber-200';
+        el.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> લોકલ સેવ';
+      }
+    }
+
+    // --- SAVE STATE (LOCAL + FIREBASE BACKGROUND) ---
+    function saveSharedState() {
+      saveLocalState();
+      renderAll();
+      if (firebaseReady && sharedDocRef) {
+        setDoc(sharedDocRef, { ...state, updatedAt: Date.now() }).catch(() => {
+          setSyncBadge('local');
+        });
+      }
+    }
+
+    // --- NON-BLOCKING FIREBASE INITIALIZATION WITH 4s FALLBACK ---
+    async function initFirebaseBackground() {
+      const fallbackTimer = setTimeout(() => {
+        if (!firebaseReady) setSyncBadge('local');
+      }, 4000);
+
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          clearTimeout(fallbackTimer);
+          setSyncBadge('local');
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'choco-bun-nikol';
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        if (!auth.currentUser) {
+          clearTimeout(fallbackTimer);
+          setSyncBadge('local');
+          return;
+        }
+
+        sharedDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'choco_bun_state', 'main');
+        onSnapshot(
+          sharedDocRef,
+          (snap) => {
+            clearTimeout(fallbackTimer);
+            firebaseReady = true;
+            setSyncBadge('live');
+            if (snap.exists()) {
+              state = mergeState(snap.data());
+              saveLocalState();
+              renderAll();
+            } else {
+              setDoc(sharedDocRef, { ...state, updatedAt: Date.now() }).catch(() => {});
+            }
+          },
+          () => {
+            clearTimeout(fallbackTimer);
+            firebaseReady = false;
+            setSyncBadge('local');
+          }
+        );
+      } catch (err) {
+        clearTimeout(fallbackTimer);
+        firebaseReady = false;
+        setSyncBadge('local');
+      }
+    }
+
+    // --- CORE BUSINESS ACTIONS ---
+    function applyStockDeductions(deductions, multiplier = 1) {
+      const delta = {};
+      (deductions || []).forEach((d) => {
+        const st = state.stockItems.find((s) => s.id === d.stockId);
+        if (st) {
+          const cut = (Number(d.qty) || 0) * multiplier;
+          st.qty = Math.max(0, st.qty - cut);
+          delta[st.id] = (delta[st.id] || 0) - cut;
+        }
+      });
+      return delta;
+    }
+
+    function recordMenuSale(menuId, qty = 1) {
+      const item = state.menuItems.find((m) => m.id === menuId);
+      if (!item) return;
+      const q = Math.max(1, parseInt(qty, 10) || 1);
+      const sales = q * item.price;
+      const cogs = q * item.cogs;
+      const stockDelta = applyStockDeductions(item.deductions, q);
+      const memberName = getActiveMember()?.name || 'Team';
+
+      const tx = {
+        id: uid('tx'),
+        time: nowTimeStr(),
+        member: memberName,
+        type: 'sale',
+        unitGroup: item.id,
+        key: `menu_${item.id}`,
+        desc: `${item.emoji} ${item.name}`,
+        qty: q,
+        sales,
+        cogs,
+        profit: Number((sales - cogs).toFixed(2)),
+        stockDelta,
+      };
+      state.transactions.unshift(tx);
+      saveSharedState();
+      notifyTelegramTransaction(tx);
+      showToast(`${item.emoji} +${q} ${item.name} • ${memberName}`);
+    }
+
+    function recordOfferSale(offerId) {
+      const offer = state.offers.find((o) => o.id === offerId);
+      if (!offer || !offer.active) return;
+      const stockDelta = applyStockDeductions(offer.deductions, 1);
+      const memberName = getActiveMember()?.name || 'Team';
+
+      const tx = {
+        id: uid('tx'),
+        time: nowTimeStr(),
+        member: memberName,
+        type: 'offer',
+        unitGroup: offer.unitGroup || offer.id,
+        key: `offer_${offer.id}`,
+        desc: `${offer.emoji || '🔥'} ${offer.name}`,
+        qty: offer.unitCount || 1,
+        sales: offer.price,
+        cogs: offer.cogs,
+        profit: Number((offer.price - offer.cogs).toFixed(2)),
+        stockDelta,
+      };
+      state.transactions.unshift(tx);
+      saveSharedState();
+      notifyTelegramTransaction(tx);
+      showToast(`${offer.emoji || '🔥'} ${offer.name} • ${memberName}`);
+    }
+
+    function recordBunFlavorSale(flavorId, qty = 1) {
+      const flavor = state.bunFlavors.find((f) => f.id === flavorId);
+      if (!flavor) return;
+      const q = Math.max(1, parseInt(qty, 10) || 1);
+      const sales = q * flavor.price;
+      const cogs = q * flavor.cogs;
+      const stockDelta = applyStockDeductions([{ stockId: 'bun', qty: 1 }], q);
+      const memberName = getActiveMember()?.name || 'Team';
+
+      const tx = {
+        id: uid('tx'),
+        time: nowTimeStr(),
+        member: memberName,
+        type: 'bun',
+        unitGroup: 'bun_group',
+        key: `bun_${flavor.id}`,
+        desc: `🍔 ${flavor.name}`,
+        qty: q,
+        sales,
+        cogs,
+        profit: Number((sales - cogs).toFixed(2)),
+        stockDelta,
+      };
+      state.transactions.unshift(tx);
+      saveSharedState();
+      notifyTelegramTransaction(tx);
+      showToast(`🍔 +${q} ${flavor.name} • ${memberName}`);
+    }
+
+    function recordExtra(stockId, qty = 1) {
+      const st = state.stockItems.find((s) => s.id === stockId);
+      if (!st) return;
+      const q = Math.max(1, parseInt(qty, 10) || 1);
+      const cogs = Number((q * (st.unitCost || 0)).toFixed(2));
+      st.qty = Math.max(0, st.qty - q);
+      const memberName = getActiveMember()?.name || 'Team';
+
+      const tx = {
+        id: uid('tx'),
+        time: nowTimeStr(),
+        member: memberName,
+        type: 'extra',
+        unitGroup: 'extra',
+        key: `extra_${st.id}`,
+        desc: `એક્સ્ટ્રા ${st.name}`,
+        qty: q,
+        sales: 0,
+        cogs,
+        profit: -cogs,
+        stockDelta: { [st.id]: -q },
+      };
+      state.transactions.unshift(tx);
+      saveSharedState();
+      notifyTelegramTransaction(tx);
+      showToast(`🥄 -${q} એક્સ્ટ્રા ${st.name} • ${memberName}`);
+    }
+
+    function addStockQty(stockId, qty) {
+      const st = state.stockItems.find((s) => s.id === stockId);
+      const q = Math.max(1, parseInt(qty, 10) || 0);
+      if (!st || q <= 0) return;
+
+      st.qty += q;
+      if (st.qty > st.baseline) st.baseline = st.qty;
+      const memberName = getActiveMember()?.name || 'Team';
+
+      const tx = {
+        id: uid('tx'),
+        time: nowTimeStr(),
+        member: memberName,
+        type: 'stock',
+        unitGroup: 'stock',
+        key: 'stock_add',
+        desc: `નવો સ્ટોક: ${st.name}`,
+        qty: q,
+        sales: 0,
+        cogs: 0,
+        profit: 0,
+        stockDelta: { [st.id]: q },
+      };
+      state.transactions.unshift(tx);
+      saveSharedState();
+      notifyTelegramTransaction(tx);
+      showToast(`📦 +${q} ${st.name} ઉમેરાયા • ${memberName}`);
+    }
+
+    function adjustStockManual(stockId, delta) {
+      const st = state.stockItems.find((s) => s.id === stockId);
+      if (!st) return;
+      st.qty = Math.max(0, st.qty + delta);
+      if (st.qty > st.baseline) st.baseline = st.qty;
+      saveSharedState();
+      showToast(`${st.emoji} ${st.name}: ${st.qty} નંગ`);
+    }
+
+    function undoLastAction() {
+      if (state.transactions.length === 0) return;
+      const last = state.transactions.shift();
+      if (last.stockDelta) {
+        Object.keys(last.stockDelta).forEach((sid) => {
+          const st = state.stockItems.find((s) => s.id === sid);
+          if (st) st.qty = Math.max(0, st.qty - last.stockDelta[sid]);
+        });
+      }
+      saveSharedState();
+      notifyTelegramUndo(last);
+      showToast(`↩ Undo: ${last.desc}`);
+    }
+
+    // --- TELEGRAM AUTO-NOTIFICATIONS (NON-BLOCKING) ---
+    function getTgConfig() {
+      return state.settings.telegram || {};
+    }
+
+    async function sendTelegramMessage(htmlText, isTest = false) {
+      const tg = getTgConfig();
+      const token = (tg.botToken || '').trim();
+      const chatId = (tg.chatId || '').trim();
+      if (!token || !chatId) {
+        if (isTest) showToast('⚠️ પહેલા Bot Token અને Group Chat ID નાખો!');
+        return false;
+      }
+      if (!isTest && !tg.enabled) return false;
+      try {
+        const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: chatId,
+            text: htmlText,
+            parse_mode: 'HTML',
+            disable_web_page_preview: true,
+          }),
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          if (isTest) showToast('✅ Telegram ગ્રુપમાં ટેસ્ટ મેસેજ મોકલાઈ ગયો!');
+          return true;
+        }
+        if (isTest) showToast(`❌ Telegram ભૂલ: ${data?.description || 'Token/Chat ID તપાસો'}`);
+        return false;
+      } catch (e) {
+        if (isTest) showToast('❌ ઇન્ટરનેટ અથવા Telegram કનેક્શન ભૂલ!');
+        return false;
+      }
+    }
+
+    function notifyTelegramTransaction(tx) {
+      const tg = getTgConfig();
+      if (!tg.enabled || !tg.botToken || !tg.chatId) return;
+      const isSale = tx.type === 'sale' || tx.type === 'offer' || tx.type === 'bun';
+      const isExtraOrStock = tx.type === 'extra' || tx.type === 'stock';
+
+      const affectedIds = Object.keys(tx.stockDelta || {});
+      const affectedStocks = affectedIds.map((id) => state.stockItems.find((s) => s.id === id)).filter(Boolean);
+      const lowAlerts = affectedStocks.filter((st) => st.qty <= st.alertLimit && (tx.stockDelta[st.id] || 0) < 0);
+
+      const shouldSendEntry = (isSale && tg.onSale) || (isExtraOrStock && tg.onExtraStock);
+      const shouldSendLowOnly = !shouldSendEntry && tg.onLowStock && lowAlerts.length > 0;
+      if (!shouldSendEntry && !shouldSendLowOnly) return;
+
+      const lines = [];
+      if (shouldSendEntry) {
+        let actionLine = `<b>+${tx.qty} ${tx.desc}</b>`;
+        if (tx.type === 'offer') actionLine = `<b>${tx.desc}</b>`;
+        else if (tx.type === 'extra') actionLine = `🥄 <b>-${tx.qty} ${tx.desc}</b>`;
+        else if (tx.type === 'stock') actionLine = `📦 <b>+${tx.qty} ${tx.desc}</b>`;
+
+        lines.push(`☕ <b>Choco &amp; Bun</b> • 👤 ${tx.member} (${tx.time})`);
+        lines.push(actionLine);
+        if (affectedStocks.length > 0) {
+          lines.push(`📊 બાકી સ્ટોક: ${affectedStocks.map((st) => `${st.name} <b>${st.qty}</b>`).join(' | ')}`);
+        }
+      }
+      if (tg.onLowStock && lowAlerts.length > 0) {
+        lines.push(`⚠️ <b>લો-સ્ટોક એલર્ટ!</b> ${lowAlerts.map((st) => `${st.name} ફક્ત ${st.qty} બાકી`).join(', ')}`);
+      }
+      if (lines.length > 0) sendTelegramMessage(lines.join('\n'), false);
+    }
+
+    function notifyTelegramUndo(lastTx) {
+      const tg = getTgConfig();
+      if (!tg.enabled || (!tg.onSale && !tg.onExtraStock)) return;
+      const memberName = getActiveMember()?.name || 'Team';
+      sendTelegramMessage(`↩️ <b>Undo</b> • 👤 ${memberName} (${nowTimeStr()})\nરદ કરેલ એન્ટ્રી: ${lastTx.desc} (×${lastTx.qty})`, false);
+    }
+
+    function notifyTelegramClosingReport(dayRecord, breakdownRows) {
+      const tg = getTgConfig();
+      if (!tg.enabled || !tg.onClosing) return;
+      const lines = [
+        `☕ <b>Choco &amp; Bun — ક્લોઝિંગ રિપોર્ટ</b>`,
+        `📅 તારીખ: ${dayRecord.date}`,
+        `━━━━━━━━━━━━━━━`,
+        `💰 કુલ વેચાણ: <b>${fmtMoney(dayRecord.totalSales)}</b>`,
+        `📦 પડતર (COGS): ${fmtMoney(dayRecord.totalCogs)}`,
+        `✅ <b>ચોખ્ખો નફો: ${fmtMoney(dayRecord.netProfit)}</b>`,
+        `━━━━━━━━━━━━━━━`,
+      ];
+      if (breakdownRows.length > 0) {
+        lines.push(`📋 <b>આઈટમ વિગત:</b>`);
+        breakdownRows.forEach((r) => lines.push(`• ${r.desc} ×${r.qty} = ${fmtMoney(r.sales)}`));
+        lines.push(`━━━━━━━━━━━━━━━`);
+      }
+      lines.push(`🤝 <b>પાર્ટનર પ્રોફિટ ભાગ:</b>`);
+      dayRecord.partnerSplits.forEach((p) => lines.push(`• ${p.name} (${p.percent}%): <b>${fmtMoney(p.amount)}</b>`));
+      lines.push(`━━━━━━━━━━━━━━━`);
+      lines.push(`📊 <b>બાકી સ્ટોક:</b> ${state.stockItems.map((s) => `${s.name}: ${s.qty}`).join(' | ')}`);
+      sendTelegramMessage(lines.join('\n'), false);
+    }
+
+    function saveTelegramSettings() {
+      if (!isMain()) return;
+      state.settings.telegram = {
+        enabled: document.getElementById('setTgEnabled').checked,
+        botToken: document.getElementById('setTgToken').value.trim(),
+        chatId: document.getElementById('setTgChatId').value.trim(),
+        onSale: document.getElementById('setTgOnSale').checked,
+        onExtraStock: document.getElementById('setTgOnExtraStock').checked,
+        onLowStock: document.getElementById('setTgOnLowStock').checked,
+        onClosing: document.getElementById('setTgOnClosing').checked,
+      };
+      saveSharedState();
+      showToast('✅ Telegram સેટિંગ્સ સેવ થઈ ગયા!');
+    }
+
+    async function sendTelegramTestMessage() {
+      if (!isMain()) return;
+      state.settings.telegram = {
+        ...getTgConfig(),
+        enabled: document.getElementById('setTgEnabled').checked,
+        botToken: document.getElementById('setTgToken').value.trim(),
+        chatId: document.getElementById('setTgChatId').value.trim(),
+        onSale: document.getElementById('setTgOnSale').checked,
+        onExtraStock: document.getElementById('setTgOnExtraStock').checked,
+        onLowStock: document.getElementById('setTgOnLowStock').checked,
+        onClosing: document.getElementById('setTgOnClosing').checked,
+      };
+      const msg = `✅ <b>Choco &amp; Bun — ટેસ્ટ મેસેજ સફળ!</b>\n👤 ${getActiveMember()?.name || 'Krunal'} (${nowTimeStr()})\nહવે દરેક એન્ટ્રી અને લો-સ્ટોક એલર્ટ આ ગ્રુપમાં ઓટોમેટિક આવશે.`;
+      await sendTelegramMessage(msg, true);
+    }
+
+    // --- COMPUTED METRICS ---
+    function computeTotals() {
+      let totalSales = 0, totalCogs = 0;
+      const unitCounts = {};
+      state.transactions.forEach((tx) => {
+        if (tx.type === 'stock') return;
+        totalSales += tx.sales || 0;
+        totalCogs += tx.cogs || 0;
+        if (tx.unitGroup) unitCounts[tx.unitGroup] = (unitCounts[tx.unitGroup] || 0) + (tx.qty || 0);
+      });
+      return {
+        totalSales,
+        totalCogs,
+        netProfit: Number((totalSales - totalCogs).toFixed(2)),
+        unitCounts,
+      };
+    }
+
+    function computeBreakdown() {
+      const map = {};
+      state.transactions.forEach((tx) => {
+        if (tx.type === 'stock') return;
+        if (!map[tx.key]) map[tx.key] = { desc: tx.desc, qty: 0, sales: 0, cogs: 0, profit: 0 };
+        map[tx.key].qty += tx.qty || 0;
+        map[tx.key].sales += tx.sales || 0;
+        map[tx.key].cogs += tx.cogs || 0;
+        map[tx.key].profit = Number((map[tx.key].sales - map[tx.key].cogs).toFixed(2));
+      });
+      return Object.values(map);
+    }
+
+    // --- NAVIGATION & MODALS ---
+    function switchTab(tab) {
+      currentTab = tab;
+      ['home', 'stock', 'report', 'settings'].forEach((t) => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('text-choco', active);
+        btn.classList.toggle('font-extrabold', active);
+        btn.classList.toggle('text-choco/50', !active);
+        btn.classList.toggle('font-semibold', !active);
+      });
+      document.getElementById('commandBarWrap').classList.toggle('hidden', tab !== 'home');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchSettingsSubTab(sub) {
+      currentSettingsSubTab = sub;
+      ['menu', 'offers', 'stock', 'team'].forEach((s) => {
+        document.getElementById(`sub-${s}`).classList.toggle('hidden', s !== sub);
+      });
+      document.querySelectorAll('.sub-tab-btn').forEach((btn) => {
+        const active = btn.dataset.sub === sub;
+        btn.classList.toggle('bg-choco', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('font-extrabold', active);
+        btn.classList.toggle('text-choco/70', !active);
+        btn.classList.toggle('font-bold', !active);
+      });
+    }
+
+    function openProfileModal() {
+      const box = document.getElementById('profileModalButtons');
+      box.innerHTML = state.team.map((m) => {
+        const active = m.id === activeMemberId;
+        return `
+          <button onclick="selectMember('${m.id}')"
+            class="w-full flex items-center justify-between px-4 py-3 rounded-2xl border transition active:scale-[0.98] ${active ? 'bg-choco text-white border-choco' : 'bg-creamSoft hover:bg-tanSoft text-choco border-tan/30'}">
+            <span class="text-sm font-extrabold">${m.isMain ? '👑 ' : '👤 '}${m.name}</span>
+            <span class="text-[11px] font-bold ${active ? 'text-tanSoft' : 'text-choco/60'}">${m.isMain ? 'Main Admin' : 'Partner'}</span>
+          </button>`;
+      }).join('');
+      document.getElementById('profileModal').classList.remove('hidden');
+    }
+    function closeProfileModal() { document.getElementById('profileModal').classList.add('hidden'); }
+
+    function selectMember(id) {
+      const m = state.team.find((x) => x.id === id);
+      if (!m) return;
+      if (m.isMain && !isMain()) {
+        closeProfileModal();
+        openPinModal('switch_main', id);
+        return;
+      }
+      activeMemberId = id;
+      try { if (window.localStorage) localStorage.setItem(PROFILE_KEY, id); } catch (e) {}
+      closeProfileModal();
+      renderAll();
+      showToast(`👤 ${m.name} તરીકે લોગિન થયું`);
+    }
+
+    function openPinModal(action, payload = null) {
+      pendingPinAction = { action, payload };
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinError').classList.add('hidden');
+      document.getElementById('pinModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('pinInput').focus(), 80);
+    }
+    function closePinModal() {
+      document.getElementById('pinModal').classList.add('hidden');
+      pendingPinAction = null;
+    }
+    function verifyAdminPin() {
+      const entered = document.getElementById('pinInput').value.trim();
+      const correct = state.settings.adminPin || '1234';
+      if (entered !== correct) {
+        document.getElementById('pinError').classList.remove('hidden');
+        return;
+      }
+      const act = pendingPinAction;
+      closePinModal();
+      if (act?.action === 'switch_main' || act?.action === 'unlock_admin') {
+        const mainM = state.team.find((m) => m.isMain) || state.team[0];
+        activeMemberId = mainM.id;
+        try { if (window.localStorage) localStorage.setItem(PROFILE_KEY, mainM.id); } catch (e) {}
+        renderAll();
+        showToast(`👑 ${mainM.name} (Admin) અનલોક થયું`);
+      } else if (act?.action === 'reset_day') {
+        document.getElementById('resetModal').classList.remove('hidden');
+      }
+    }
+
+    function openStepperModal(title, sub, cb) {
+      stepperContext = cb;
+      document.getElementById('stepperTitle').textContent = title;
+      document.getElementById('stepperSub').textContent = sub;
+      document.getElementById('stepperInput').value = 1;
+      document.getElementById('stepperModal').classList.remove('hidden');
+    }
+    function closeStepperModal() {
+      document.getElementById('stepperModal').classList.add('hidden');
+      stepperContext = null;
+    }
+    function adjustStepper(delta) {
+      const inp = document.getElementById('stepperInput');
+      inp.value = Math.max(1, (parseInt(inp.value, 10) || 1) + delta);
+    }
+    function confirmStepper() {
+      const val = Math.max(1, parseInt(document.getElementById('stepperInput').value, 10) || 1);
+      const cb = stepperContext;
+      closeStepperModal();
+      if (cb) cb(val);
+    }
+
+    function openBunModal() {
+      const showQuick = state.settings.showSalesQuick !== false;
+      const nums = state.settings.salesQuickNums || [2, 3, 5];
+      document.getElementById('bunFlavorList').innerHTML = state.bunFlavors.map((f) => `
+        <div class="bg-creamSoft rounded-2xl p-3 border border-tan/30 space-y-2">
+          <div class="flex items-center justify-between">
+            <button onclick="recordBunFlavorSale('${f.id}', 1)" class="text-left flex-1 active:scale-[0.98] transition">
+              <p class="text-sm font-extrabold text-choco">🍔 ${f.name}</p>
+              <p class="text-[11px] font-bold text-choco/60">ટચ કરો = +1 • ₹${f.price}</p>
+            </button>
+            <span class="px-2.5 py-1 rounded-xl bg-white text-xs font-extrabold text-choco border border-tan/30">₹${f.price}</span>
+          </div>
+          <div class="flex gap-1.5 flex-wrap">
+            ${showQuick ? nums.map((n) => `
+              <button onclick="recordBunFlavorSale('${f.id}', ${n})"
+                class="flex-1 min-w-[46px] py-1.5 rounded-xl bg-white hover:bg-tanSoft border border-tan/40 text-xs font-extrabold text-choco active:scale-95 transition">+${n}</button>
+            `).join('') : ''}
+            <button onclick="openCustomBunQty('${f.id}')"
+              class="px-3 py-1.5 rounded-xl bg-choco text-white text-xs font-extrabold active:scale-95 transition">+ અન્ય</button>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('bunModal').classList.remove('hidden');
+    }
+    function closeBunModal() { document.getElementById('bunModal').classList.add('hidden'); }
+    function openCustomBunQty(fid) {
+      const f = state.bunFlavors.find((x) => x.id === fid);
+      if (!f) return;
+      openStepperModal(`🍔 ${f.name}`, `₹${f.price} / નંગ`, (q) => recordBunFlavorSale(fid, q));
+    }
+
+    function openExtraModal() {
+      const showExtra = state.settings.showExtraQuick !== false;
+      const nums = state.settings.extraQuickNums || [1, 2, 5];
+      const extras = state.stockItems.filter((s) => s.showInExtra);
+      document.getElementById('extraItemsList').innerHTML = extras.length ? extras.map((st) => `
+        <div class="bg-creamSoft rounded-2xl p-3 border border-tan/30 space-y-2">
+          <div class="flex items-center justify-between">
+            <p class="text-sm font-extrabold text-choco">${st.emoji} એક્સ્ટ્રા ${st.name}</p>
+            <span class="text-xs font-bold text-choco/65">₹${st.unitCost || 0} / નંગ</span>
+          </div>
+          <div class="flex gap-1.5 flex-wrap">
+            ${showExtra ? nums.map((n) => `
+              <button onclick="recordExtra('${st.id}', ${n})"
+                class="flex-1 min-w-[46px] py-2 rounded-xl bg-white hover:bg-tanSoft border border-tan/40 text-xs font-extrabold text-choco active:scale-95 transition">-${n}</button>
+            `).join('') : ''}
+            <button onclick="openCustomExtraQty('${st.id}')"
+              class="px-3 py-2 rounded-xl bg-choco text-white text-xs font-extrabold active:scale-95 transition">+ અન્ય</button>
+          </div>
+        </div>
+      `).join('') : '<p class="text-xs text-choco/60 text-center py-4">કોઈ એક્સ્ટ્રા આઈટમ સેટ નથી.</p>';
+      document.getElementById('extraModal').classList.remove('hidden');
+    }
+    function closeExtraModal() { document.getElementById('extraModal').classList.add('hidden'); }
+    function openCustomExtraQty(sid) {
+      const st = state.stockItems.find((s) => s.id === sid);
+      if (!st) return;
+      openStepperModal(`${st.emoji} એક્સ્ટ્રા ${st.name}`, `કેટલા નંગ બાદ કરવા?`, (q) => recordExtra(sid, q));
+    }
+
+    function openCustomMenuQty(mid) {
+      const m = state.menuItems.find((x) => x.id === mid);
+      if (!m) return;
+      openStepperModal(`${m.emoji} ${m.name}`, `₹${m.price} / નંગ`, (q) => recordMenuSale(mid, q));
+    }
+
+    // --- STOCK PACKET CALCULATOR ---
+    function onStockItemChange() {
+      const sid = document.getElementById('stockItemSelect').value;
+      const st = state.stockItems.find((s) => s.id === sid);
+      if (!st) return;
+      document.getElementById('stockPackLabel').textContent = st.unitLabel || 'પેકેટ';
+      document.getElementById('stockPerPacket').value = st.packSize || 25;
+      updateStockPreview();
+    }
+    function updateStockPreview() {
+      const p = Math.max(1, parseInt(document.getElementById('stockPackets').value, 10) || 1);
+      const per = Math.max(1, parseInt(document.getElementById('stockPerPacket').value, 10) || 1);
+      document.getElementById('stockPreviewText').textContent = `+${p * per} નંગ ઉમેરાશે`;
+    }
+    function handleAddStockPacket(e) {
+      e.preventDefault();
+      const sid = document.getElementById('stockItemSelect').value;
+      const p = Math.max(1, parseInt(document.getElementById('stockPackets').value, 10) || 1);
+      const per = Math.max(1, parseInt(document.getElementById('stockPerPacket').value, 10) || 1);
+      addStockQty(sid, p * per);
+    }
+
+    // --- ADMIN CRUD MODALS ---
+    function openEditorModal(title, fieldsHtml, onSave) {
+      editorContext = onSave;
+      document.getElementById('editorModalTitle').textContent = title;
+      document.getElementById('editorFormFields').innerHTML = fieldsHtml;
+      document.getElementById('editorModal').classList.remove('hidden');
+    }
+    function closeEditorModal() {
+      document.getElementById('editorModal').classList.add('hidden');
+      editorContext = null;
+    }
+    function submitEditorForm(e) {
+      e.preventDefault();
+      if (editorContext) editorContext();
+      closeEditorModal();
+    }
+
+    function openMenuItemModal(editId = null) {
+      const item = editId ? state.menuItems.find((m) => m.id === editId) : null;
+      const stockOpts = `<option value="">કોઈ નહીં</option>` + state.stockItems.map((s) => `<option value="${s.id}" ${item?.deductions?.[0]?.stockId === s.id ? 'selected' : ''}>${s.emoji} ${s.name}</option>`).join('');
+      openEditorModal(item ? 'મેનુ આઈટમ એડિટ કરો' : 'નવી મેનુ આઈટમ ઉમેરો', `
+        <div class="grid grid-cols-4 gap-2">
+          <div><label class="text-[11px] font-bold">ઈમોજી</label><input id="edEmoji" value="${item?.emoji || '☕'}" class="w-full mt-1 rounded-xl border border-tan/40 px-2 py-2 text-center text-base" /></div>
+          <div class="col-span-3"><label class="text-[11px] font-bold">આઈટમનું નામ</label><input id="edName" required value="${item?.name || ''}" placeholder="ઉદા: હોટ ચોકલેટ" class="w-full mt-1 rounded-xl border border-tan/40 px-3 py-2 text-sm font-bold" /></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="text-[11px] font-bold">વેચાણ ભાવ (₹)</label><input id="edPrice" type="number" required value="${item?.price ?? 50}" class="w-full mt-1 rounded-xl border border-tan/40 px-3 py-2 text-sm font-bold" /></div>
+          <div><label class="text-[11px] font-bold">પડતર COGS (₹)</label><input id="edCogs" type="number" required value="${item?.cogs ?? 20}" class="w-full mt-1 rounded-xl border border-tan/40 px-3 py-2 text-sm font-bold" /></div>
+        </div>
+        <div><label class="text-[11px] font-bold">કયો સ્ટોક કપાય? (1 નંગ દીઠ)</label><select id="edStockId" class="w-full mt-1 rounded-xl border border-tan/40 px-3 py-2 text-sm font-bold bg-creamSoft">${stockOpts}</select></div>
+      `, () => {
+        const emoji = document.getElementById('edEmoji').value.trim() || '🍽️';
+        const name = document.getElementById('edName').value.trim();
+        const price = Number(document.getElementById('edPrice').value) || 0;
+        const cogs = Number(document.getElementById('edCogs').value) || 0;
+        const sid = document.getElementById('edStockId').value;
+        if (!name) return;
+        if (item) {
+          item.emoji = emoji; item.name = name; item.price = price; item.cogs = cogs;
+          if (sid) item.deductions = [{ stockId: sid, qty: 1 }];
+        } else {
+          state.menuItems.push({ id: uid('menu'), emoji, name, price, cogs, active: true, deductions: sid ? [{ stockId: sid, qty: 1 }] : [] });
+        }
+        saveSharedState();
+        showToast('✅ મેનુ સેવ થયું!');
+      });
+    }
+    function deleteMenuItem(id) {
+      state.menuItems = state.menuItems.filter((m) => m.id !== id);
+      saveSharedState();
+      showToast('🗑️ આઈટમ હટાવાઈ');
+    }
+
+    function openFlavorModal(editId = null) {
+      const f = editId ? state.bunFlavors.find((x) => x.id === editId) : null;
+      openEditorModal(f ? 'ફ્લેવર એડિટ કરો' : 'નવો મસ્કા બન ફ્લેવર', `
+        <div><label class="text-[11px] font-bold">ફ્લેવરનું નામ</label><input id="edFName" required value="${f?.name || ''}" placeholder="ઉદા: Cheese Maskabun" class="w-full mt-1 rounded-xl border border-tan/40 px-3 py-2 text-sm font-bold" /></div>
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="text-[11px] font-bold">વેચાણ ભાવ (₹)</label><input id="edFPrice" type="number" required value="${f?.price ?? 49}" class="w-full mt-1 rounded-xl border border-tan/40 px-3 py-2 text-sm font-bold" /></div>
+          <div><label class="text-[11px] font-bold">પડતર COGS (₹)</label><input id="edFCogs" type="number" required value="${f?.cogs ?? 20}" class="w-full mt-1 rounded-xl border border-tan/40 px-3 py-2 text-sm font-bold" /></div>
+        </div>
+      `, () => {
+        const name = document.getElementById('edFName').value.trim();
+        const price = Number(document.getElementById('edFPrice').value) || 0;
+        const cogs = Number(document.getElementById('edFCogs').value) || 0;
+        if (!name) return;
+        if (f) { f.name = name; f.price = price; f.cogs = cogs; }
+        else state.bunFlavors.push({ id: uid('bun'), name, price, cogs });
+        saveSharedState();
+        showToast('✅ ફ્લેવર સેવ થયો!');
+      });
+    }
+    function deleteFlavor(id) {
+      state.bunFlavors = state.bunFlavors.filter((f) => f.id !== id);
+      saveSharedState();
+      showToast('🗑️ ફ્લેવર હટાવાયો');
+    }
+
+    function openOfferModal(editId = null) {
+      const o = editId ? state.offers.find((x) => x.id === editId) : null;
+      openEditorModal(o ? 'ઓફર એડિટ કરો' : 'નવી ઓફર / કોમ્બો ઉમેરો', `
+        <div><label class="text-[11px] font-bold">ઓફરનું નામ</label><input id="edOName" required value="${o?.name || ''}" placeholder="ઉદા: 2 સૂપ + 1 બન = ₹99" class="w-full mt-1 rounded-xl border border-tan/40 px-3 py-2 text-sm font-bold" /></div>
+        <div class="grid grid-cols-3 gap-2">
+          <div><label class="text-[11px] font-bold">ભાવ (₹)</label><input id="edOPrice" type="number" required value="${o?.price ?? 100}" class="w-full mt-1 rounded-xl border border-tan/40 px-2.5 py-2 text-sm font-bold" /></div>
+          <div><label class="text-[11px] font-bold">COGS (₹)</label><input id="edOCogs" type="number" required value="${o?.cogs ?? 45}" class="w-full mt-1 rounded-xl border border-tan/40 px-2.5 py-2 text-sm font-bold" /></div>
+          <div><label class="text-[11px] font-bold">નંગ ગણતરી</label><input id="edOUnits" type="number" required value="${o?.unitCount ?? 3}" class="w-full mt-1 rounded-xl border border-tan/40 px-2.5 py-2 text-sm font-bold" /></div>
+        </div>
+      `, () => {
+        const name = document.getElementById('edOName').value.trim();
+        const price = Number(document.getElementById('edOPrice').value) || 0;
+        const cogs = Number(document.getElementById('edOCogs').value) || 0;
+        const unitCount = Math.max(1, parseInt(document.getElementById('edOUnits').value, 10) || 1);
+        if (!name) return;
+        if (o) { o.name = name; o.price = price; o.cogs = cogs; o.unitCount = unitCount; }
+        else state.offers.push({ id: uid('offer'), emoji: '🔥', name, price, cogs, active: true, unitGroup: 'soup', unitCount, deductions: [{ stockId: 'cup', qty: unitCount }, { stockId: 'spoon', qty: unitCount }] });
+        saveSharedState();
+        showToast('✅ ઓફર સેવ થઈ!');
+      });
+    }
+    function toggleOfferActive(id) {
+      const o = state.offers.find((x) => x.id === id);
+      if (!o) return;
+      o.active = !o.active;
+      saveSharedState();
+      showToast(o.active ? `🔥 ${o.name} ON` : `⏸️ ${o.name} OFF`);
+    }
+    function deleteOffer(id) {
+      state.offers = state.offers.filter((o) => o.id !== id);
+      saveSharedState();
+      showToast('🗑️ ઓફર હટાવાઈ');
+    }
+
+    function openStockItemModal(editId = null) {
+      const st = editId ? state.stockItems.find((x) => x.id === editId) : null;
+      openEditorModal(st ? 'સ્ટોક આઈટમ એડિટ કરો' : 'નવો સ્ટોક આઈટમ ઉમેરો', `
+        <div class="grid grid-cols-4 gap-2">
+          <div><label class="text-[11px] font-bold">ઈમોજી</label><input id="edSEmoji" value="${st?.emoji || '📦'}" class="w-full mt-1 rounded-xl border border-tan/40 px-2 py-2 text-center text-base" /></div>
+          <div class="col-span-3"><label class="text-[11px] font-bold">સ્ટોકનું નામ</label><input id="edSName" required value="${st?.name || ''}" placeholder="ઉદા: ટીસ્યુ પેપર" class="w-full mt-1 rounded-xl border border-tan/40 px-3 py-2 text-sm font-bold" /></div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div><label class="text-[11px] font-bold">હાલના નંગ</label><input id="edSQty" type="number" required value="${st?.qty ?? 50}" class="w-full mt-1 rounded-xl border border-tan/40 px-2 py-2 text-sm font-bold" /></div>
+          <div><label class="text-[11px] font-bold">એલર્ટ લિમિટ</label><input id="edSAlert" type="number" required value="${st?.alertLimit ?? 15}" class="w-full mt-1 rounded-xl border border-tan/40 px-2 py-2 text-sm font-bold" /></div>
+          <div><label class="text-[11px] font-bold">1 નંગ ખર્ચ ₹</label><input id="edSCost" type="number" step="0.5" value="${st?.unitCost ?? 1}" class="w-full mt-1 rounded-xl border border-tan/40 px-2 py-2 text-sm font-bold" /></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="text-[11px] font-bold">1 પેકેટમાં નંગ</label><input id="edSPack" type="number" value="${st?.packSize ?? 25}" class="w-full mt-1 rounded-xl border border-tan/40 px-2.5 py-2 text-sm font-bold" /></div>
+          <div><label class="text-[11px] font-bold">યુનિટ નામ</label><input id="edSUnit" value="${st?.unitLabel || 'પેકેટ'}" class="w-full mt-1 rounded-xl border border-tan/40 px-2.5 py-2 text-sm font-bold" /></div>
+        </div>
+        <label class="flex items-center gap-2 text-xs font-bold pt-1">
+          <input id="edSExtra" type="checkbox" ${st?.showInExtra ? 'checked' : ''} class="w-4 h-4 accent-choco" />
+          <span>એક્સ્ટ્રા / વેસ્ટેજ શીટમાં બતાવો</span>
+        </label>
+      `, () => {
+        const emoji = document.getElementById('edSEmoji').value.trim() || '📦';
+        const name = document.getElementById('edSName').value.trim();
+        const qty = Math.max(0, parseInt(document.getElementById('edSQty').value, 10) || 0);
+        const alertLimit = Math.max(0, parseInt(document.getElementById('edSAlert').value, 10) || 10);
+        const unitCost = Number(document.getElementById('edSCost').value) || 0;
+        const packSize = Math.max(1, parseInt(document.getElementById('edSPack').value, 10) || 25);
+        const unitLabel = document.getElementById('edSUnit').value.trim() || 'પેકેટ';
+        const showInExtra = document.getElementById('edSExtra').checked;
+        if (!name) return;
+        if (st) {
+          Object.assign(st, { emoji, name, qty, baseline: Math.max(st.baseline || qty, qty), alertLimit, unitCost, packSize, unitLabel, showInExtra });
+        } else {
+          state.stockItems.push({ id: uid('st'), emoji, name, qty, baseline: Math.max(qty, 50), packSize, unitLabel, alertLimit, unitCost, showInExtra });
+        }
+        saveSharedState();
+        showToast('✅ સ્ટોક આઈટમ સેવ થઈ!');
+      });
+    }
+    function deleteStockItem(id) {
+      state.stockItems = state.stockItems.filter((s) => s.id !== id);
+      saveSharedState();
+      showToast('🗑️ સ્ટોક આઈટમ હટાવાઈ');
+    }
+
+    function openTeamMemberModal(editId = null) {
+      const m = editId ? state.team.find((x) => x.id === editId) : null;
+      openEditorModal(m ? 'સભ્ય એડિટ કરો' : 'નવો ટીમ સભ્ય ઉમેરો', `
+        <div><label class="text-[11px] font-bold">નામ</label><input id="edMName" required value="${m?.name || ''}" placeholder="ઉદા: Rahul" class="w-full mt-1 rounded-xl border border-tan/40 px-3 py-2 text-sm font-bold" /></div>
+        <div><label class="text-[11px] font-bold">પ્રોફિટ ભાગ (%)</label><input id="edMPct" type="number" min="0" max="100" required value="${m?.profitPercent ?? 20}" class="w-full mt-1 rounded-xl border border-tan/40 px-3 py-2 text-sm font-bold" /></div>
+      `, () => {
+        const name = document.getElementById('edMName').value.trim();
+        const profitPercent = Math.max(0, Math.min(100, Number(document.getElementById('edMPct').value) || 0));
+        if (!name) return;
+        if (m) { m.name = name; m.profitPercent = profitPercent; }
+        else state.team.push({ id: uid('mem'), name, isMain: false, profitPercent });
+        saveSharedState();
+        showToast('✅ ટીમ સભ્ય સેવ થયો!');
+      });
+    }
+    function deleteTeamMember(id) {
+      const m = state.team.find((x) => x.id === id);
+      if (!m || m.isMain) return;
+      state.team = state.team.filter((x) => x.id !== id);
+      saveSharedState();
+      showToast('🗑️ સભ્ય હટાવાયો');
+    }
+
+    function saveQuickButtonsConfig() {
+      if (!isMain()) return;
+      const parseNums = (str, fallback) => {
+        const arr = str.split(',').map((x) => parseInt(x.trim(), 10)).filter((n) => !isNaN(n) && n > 0 && n <= 99);
+        return arr.length ? arr.slice(0, 4) : fallback;
+      };
+      state.settings.showSalesQuick = document.getElementById('setShowSalesQuick').checked;
+      state.settings.salesQuickNums = parseNums(document.getElementById('setSalesQuickNums').value, [2, 3, 5]);
+      state.settings.showExtraQuick = document.getElementById('setShowExtraQuick').checked;
+      state.settings.extraQuickNums = parseNums(document.getElementById('setExtraQuickNums').value, [1, 2, 5]);
+      saveSharedState();
+      showToast('✅ ક્વિક બટન સેટિંગ્સ સેવ થઈ ગયા!');
+    }
+
+    function saveSecuritySettings() {
+      if (!isMain()) return;
+      const pin = document.getElementById('setAdminPin').value.trim();
+      state.settings.hideProfitForStaff = document.getElementById('setHideProfit').checked;
+      if (/^\d{4}$/.test(pin)) state.settings.adminPin = pin;
+      saveSharedState();
+      showToast('✅ સુરક્ષા સેટિંગ્સ સેવ થઈ ગયા!');
+    }
+
+    // --- REPORTS, WHATSAPP, CSV & DAILY RESET ---
+    function buildWhatsAppText() {
+      const { totalSales, totalCogs, netProfit } = computeTotals();
+      const rows = computeBreakdown();
+      const dateStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      const lines = [
+        `☕ *Choco & Bun — આજનો હિસાબ*`,
+        `📅 તારીખ: ${dateStr}`,
+        `━━━━━━━━━━━━━━━`,
+        `💰 કુલ વેચાણ: ${fmtMoney(totalSales)}`,
+        `📦 પડતર (COGS): ${fmtMoney(totalCogs)}`,
+        `✅ *ચોખ્ખો નફો: ${fmtMoney(netProfit)}*`,
+        `━━━━━━━━━━━━━━━`,
+      ];
+      if (rows.length) {
+        lines.push(`📋 *આઈટમ વિગત:*`);
+        rows.forEach((r) => lines.push(`• ${r.desc} ×${r.qty} = ${fmtMoney(r.sales)}`));
+        lines.push(`━━━━━━━━━━━━━━━`);
+      }
+      lines.push(`🤝 *પાર્ટનર પ્રોફિટ ભાગ:*`);
+      state.team.forEach((m) => {
+        const amt = ((netProfit * (Number(m.profitPercent) || 0)) / 100).toFixed(1);
+        lines.push(`• ${m.name} (${m.profitPercent}%): ₹${amt}`);
+      });
+      lines.push(`━━━━━━━━━━━━━━━`);
+      lines.push(`📊 *બાકી સ્ટોક:*`);
+      state.stockItems.forEach((s) => lines.push(`• ${s.emoji} ${s.name}: ${s.qty} નંગ`));
+      return lines.join('\n');
+    }
+
+    function copyWhatsAppReport() {
+      const text = buildWhatsAppText();
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('📋 WhatsApp રિપોર્ટ કોપી થઈ ગયો!');
+      } catch (e) {
+        showToast('❌ કોપી કરવામાં ભૂલ આવી');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function downloadCSV() {
+      const rows = [['Time', 'Member', 'Type', 'Item', 'Qty', 'Sales', 'COGS', 'Profit']];
+      state.transactions.forEach((t) => {
+        rows.push([t.time, t.member, t.type, `"${(t.desc || '').replace(/"/g, '""')}"`, t.qty, t.sales, t.cogs, t.profit]);
+      });
+      const csv = rows.map((r) => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `choco_bun_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('⬇️ CSV ડાઉનલોડ થઈ ગઈ!');
+    }
+
+    function toggleMonthlyRent() {
+      state.settings.deductMonthlyRent = document.getElementById('rentToggleCheckbox').checked;
+      saveSharedState();
+    }
+
+    function requestResetDay() {
+      if (isMain()) document.getElementById('resetModal').classList.remove('hidden');
+      else openPinModal('reset_day');
+    }
+    function closeResetModal() { document.getElementById('resetModal').classList.add('hidden'); }
+
+    function confirmResetToday() {
+      if (state.transactions.length > 0) {
+        const breakdownRows = computeBreakdown();
+        const { totalSales, totalCogs, netProfit, unitCounts } = computeTotals();
+        const partnerSplits = state.team.map((m) => ({
+          name: m.name,
+          percent: m.profitPercent,
+          amount: Number(((netProfit * (Number(m.profitPercent) || 0)) / 100).toFixed(1)),
+        }));
+        const dayRecord = {
+          id: uid('day'),
+          date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+          totalSales,
+          totalCogs,
+          netProfit,
+          itemCounts: unitCounts,
+          partnerSplits,
+        };
+        state.history.unshift(dayRecord);
+        if (state.history.length > 90) state.history = state.history.slice(0, 90);
+        notifyTelegramClosingReport(dayRecord, breakdownRows);
+      }
+      state.transactions = [];
+      saveSharedState();
+      closeResetModal();
+      showToast('🔄 આજનો હિસાબ સેવ થઈ ગયો અને નવો દિવસ શરૂ થયો!');
+    }
+
+    // --- FAST LOCAL COMMAND PARSER + GEMINI AI ASSISTANT ---
+    function tryLocalCommand(raw) {
+      const text = raw.toLowerCase().trim();
+      const numMatch = text.match(/(\d+)/);
+      const qty = numMatch ? Math.max(1, parseInt(numMatch[1], 10)) : 1;
+
+      if (text.includes('packet') || text.includes('પેકેટ') || text.includes('box') || text.includes('બોક્સ') || text.includes('lavyo') || text.includes('લાવ્યો')) {
+        if (text.includes('cup') || text.includes('કપ')) { addStockQty('cup', qty * 25); return `📦 +${qty * 25} કપ (${qty} પેકેટ) સ્ટોકમાં ઉમેરાયા.`; }
+        if (text.includes('spoon') || text.includes('ચમચી')) { addStockQty('spoon', qty * 50); return `📦 +${qty * 50} ચમચી (${qty} પેકેટ) સ્ટોકમાં ઉમેરાઈ.`; }
+        if (text.includes('bun') || text.includes('બન')) { addStockQty('bun', qty * 12); return `📦 +${qty * 12} મસ્કા બન (${qty} પેકેટ) સ્ટોકમાં ઉમેરાયા.`; }
+        if (text.includes('pani') || text.includes('water') || text.includes('પાણી')) { addStockQty('water', qty * 24); return `📦 +${qty * 24} પાણી બોટલ (${qty} બોક્સ) સ્ટોકમાં ઉમેરાઈ.`; }
+      }
+      if (text.includes('extra') || text.includes('એક્સ્ટ્રા')) {
+        if (text.includes('cup') || text.includes('કપ')) { recordExtra('cup', qty); return `🥄 -${qty} એક્સ્ટ્રા કપ બાદ કર્યા.`; }
+        if (text.includes('spoon') || text.includes('ચમચી')) { recordExtra('spoon', qty); return `🥄 -${qty} એક્સ્ટ્રા ચમચી બાદ કરી.`; }
+      }
+      if (text.includes('choco') && text.includes('rabdi')) { recordBunFlavorSale('choco_rabdi', qty); return `🍔 +${qty} Chocolate Rabdi ઉમેરાયા.`; }
+      if (text.includes('rabdi') || text.includes('રબડી')) { recordBunFlavorSale('rabdi', qty); return `🍔 +${qty} Rabdi બન ઉમેરાયા.`; }
+      if (text.includes('chocolate') || text.includes('ચોકલેટ')) { recordBunFlavorSale('chocolate', qty); return `🍔 +${qty} Chocolate બન ઉમેરાયા.`; }
+      if (text.includes('pineapple') || text.includes('પાઈનેપલ')) { recordBunFlavorSale('pineapple', qty); return `🍔 +${qty} Pineapple બન ઉમેરાયા.`; }
+      if (text.includes('jam') || text.includes('જામ')) { recordBunFlavorSale('jam', qty); return `🍔 +${qty} Fruit Jam બન ઉમેરાયા.`; }
+      if (text.includes('butter') || text.includes('બટર') || text.includes('maskabun') || text.includes('bun') || text.includes('બન')) { recordBunFlavorSale('butter', qty); return `🍔 +${qty} Butter Maskabun ઉમેરાયા.`; }
+      if (text.includes('pani') || text.includes('water') || text.includes('પાણી')) { recordMenuSale('water_bottle', qty); return `💧 +${qty} પાણીની બોટલ ઉમેરાઈ.`; }
+      if (text.includes('100') && (text.includes('soup') || text.includes('સૂપ'))) { recordOfferSale('offer_3soup'); return `🔥 3 સૂપ = ₹100 ઓફર ઉમેરાઈ.`; }
+      if ((text.includes('soup') || text.includes('સૂપ')) && !text.includes('ભાવ') && !text.includes('price') && !text.includes('બંધ') && !text.includes('ચાલુ')) {
+        recordMenuSale('soup', qty);
+        return `🍲 +${qty} સૂપ ઉમેરાયા.`;
+      }
+      return null;
+    }
+
+    async function callGeminiAI(userText) {
+      const { totalSales, totalCogs, netProfit } = computeTotals();
+      const contextSummary = {
+        activeUser: getActiveMember()?.name,
+        isAdmin: isMain(),
+        today: { totalSales, totalCogs, netProfit },
+        stock: state.stockItems.map((s) => ({ id: s.id, name: s.name, qty: s.qty, alertLimit: s.alertLimit })),
+        menu: state.menuItems.map((m) => ({ id: m.id, name: m.name, price: m.price, cogs: m.cogs })),
+        offers: state.offers.map((o) => ({ id: o.id, name: o.name, active: o.active, price: o.price })),
+      };
+
+      const systemPrompt = `You are the Gujarati business assistant for "Choco & Bun" food stall in Nikol, Ahmedabad.
+Current state: ${JSON.stringify(contextSummary)}
+Reply concisely in Gujarati. If the user asks to perform an action, return a JSON object with keys:
+{ "reply": "Gujarati reply", "action": null | { "type": "toggle_offer", "active": true/false } | { "type": "update_price", "menuId": "soup", "price": 45 } }
+Only allow admin actions (toggle_offer, update_price) if isAdmin is true; otherwise politely say only Krunal (Main) can change settings.`;
+
+      const apiKey = "";
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: [{ parts: [{ text: userText }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: { responseMimeType: "application/json" },
+      };
+
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!txt) throw new Error('Empty');
+          const parsed = JSON.parse(txt);
+          if (parsed.action && isMain()) {
+            if (parsed.action.type === 'toggle_offer' && state.offers[0]) {
+              state.offers[0].active = !!parsed.action.active;
+              saveSharedState();
+            } else if (parsed.action.type === 'update_price') {
+              const m = state.menuItems.find((x) => x.id === parsed.action.menuId);
+              if (m && parsed.action.price > 0) {
+                m.price = Number(parsed.action.price);
+                saveSharedState();
+              }
+            }
+          }
+          return parsed.reply || 'કામ થઈ ગયું!';
+        } catch (e) {
+          await new Promise((r) => setTimeout(r, 800 * Math.pow(2, attempt)));
+        }
+      }
+      // Graceful offline fallback answer
+      if (userText.includes('નફો') || userText.includes('profit')) {
+        return `આજનું કુલ વેચાણ ${fmtMoney(totalSales)}, COGS ${fmtMoney(totalCogs)}, અને ચોખ્ખો નફો ${fmtMoney(netProfit)} છે.`;
+      }
+      if (userText.includes('સ્ટોક') || userText.includes('stock')) {
+        const low = state.stockItems.filter((s) => s.qty <= s.alertLimit);
+        return low.length ? `⚠️ ઓછો સ્ટોક: ${low.map((s) => `${s.name} (${s.qty})`).join(', ')}` : '✅ બધો સ્ટોક પૂરતો છે!';
+      }
+      return 'હું અત્યારે ઓફલાઈન મોડમાં છું. તમે "5 soup", "2 rabdi", "3 pani", "4 packet cup" જેવા ઝડપી કમાન્ડ વાપરી શકો છો.';
+    }
+
+    async function processUserCommand(raw, openDrawerOnReply = false) {
+      const text = raw.trim();
+      if (!text) return;
+      const localReply = tryLocalCommand(text);
+      if (localReply) {
+        aiChatHistory.push({ role: 'user', text }, { role: 'ai', text: localReply });
+        renderAIChat();
+        return;
+      }
+      aiChatHistory.push({ role: 'user', text }, { role: 'ai', text: 'વિચારી રહ્યું છું...' });
+      if (openDrawerOnReply) openAIDrawer();
+      renderAIChat();
+      const reply = await callGeminiAI(text);
+      aiChatHistory[aiChatHistory.length - 1].text = reply;
+      renderAIChat();
+      showToast(reply.slice(0, 60));
+    }
+
+    function handleCommandSubmit(e) {
+      e.preventDefault();
+      const inp = document.getElementById('cmdInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      inp.value = '';
+      processUserCommand(val, true);
+    }
+
+    function handleAIDrawerSubmit(e) {
+      e.preventDefault();
+      const inp = document.getElementById('aiDrawerInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      inp.value = '';
+      processUserCommand(val, false);
+    }
+
+    function sendAIPromptChip(txt) {
+      processUserCommand(txt, false);
+    }
+
+    function openAIDrawer() {
+      renderAIChat();
+      document.getElementById('aiDrawerModal').classList.remove('hidden');
+    }
+    function closeAIDrawer() { document.getElementById('aiDrawerModal').classList.add('hidden'); }
+
+    function renderAIChat() {
+      const box = document.getElementById('aiChatMessages');
+      if (!box) return;
+      box.innerHTML = aiChatHistory.map((m) => `
+        <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+          <div class="max-w-[82%] px-3.5 py-2.5 rounded-2xl text-xs font-semibold leading-relaxed shadow-sm ${m.role === 'user' ? 'bg-choco text-white rounded-br-sm' : 'bg-white text-choco border border-tan/25 rounded-bl-sm'}">
+            ${m.text}
+          </div>
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function startVoiceCommand() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast('🎤 આ બ્રાઉઝરમાં વોઈસ સપોર્ટ નથી.');
+        return;
+      }
+      try {
+        const rec = new SR();
+        rec.lang = 'gu-IN';
+        rec.interimResults = false;
+        showToast('🎤 બોલો... (ઉદા: 5 soup)');
+        rec.onresult = (ev) => {
+          const transcript = ev.results?.[0]?.[0]?.transcript || '';
+          if (transcript) {
+            document.getElementById('cmdInput').value = transcript;
+            processUserCommand(transcript, true);
+          }
+        };
+        rec.onerror = () => showToast('🎤 અવાજ સંભળાયો નહીં.');
+        rec.start();
+      } catch (e) {
+        showToast('🎤 માઈક શરૂ કરવામાં ભૂલ.');
+      }
+    }
+
+    // --- MASTER RENDER FUNCTION ---
+    function renderAll() {
+      const s = state.settings;
+      const activeM = getActiveMember();
+      const admin = isMain();
+      const hideFin = !admin && !!s.hideProfitForStaff;
+      const { totalSales, totalCogs, netProfit, unitCounts } = computeTotals();
+
+      // 1. Header
+      const userLabel = activeM ? (activeM.isMain ? `👑 ${activeM.name}` : `👤 ${activeM.name}`) : '👤 પસંદ કરો';
+      document.getElementById('userChipText').textContent = userLabel;
+      document.getElementById('settingsActiveUser').textContent = userLabel;
+      document.getElementById('undoBtn').disabled = state.transactions.length === 0;
+
+      const tgCfg = s.telegram || {};
+      document.getElementById('tgActiveBadge').classList.toggle('hidden', !(tgCfg.enabled && tgCfg.botToken && tgCfg.chatId));
+
+      // 2. Home Unit-Count Strip (ONLY નંગ, NO ₹ sales/profit)
+      const stripItems = [
+        ...state.menuItems.filter((m) => m.active !== false).map((m) => ({
+          emoji: m.emoji,
+          label: m.name,
+          count: unitCounts[m.id] || 0,
+        })),
+        { emoji: '🍔', label: 'મસ્કા બન', count: unitCounts['bun_group'] || 0 },
+      ];
+      document.getElementById('homeUnitStrip').innerHTML = stripItems.map((it) => `
+        <div class="shrink-0 min-w-[105px] flex-1 bg-white rounded-2xl px-3 py-2.5 shadow-sm border border-tan/25 text-center">
+          <p class="text-[11px] font-bold text-choco/70 truncate">${it.emoji} ${it.label}</p>
+          <p class="text-xl font-extrabold text-choco mt-0.5">${it.count} <span class="text-[10px] font-bold text-choco/50">નંગ</span></p>
+        </div>
+      `).join('');
+
+      // 3. Low-Stock Banner
+      const lowItems = state.stockItems.filter((st) => st.qty <= st.alertLimit);
+      const lowBanner = document.getElementById('lowStockBanner');
+      if (lowItems.length > 0) {
+        lowBanner.classList.remove('hidden');
+        document.getElementById('lowStockText').textContent = lowItems.map((st) => `${st.name}: ફક્ત ${st.qty} બાકી`).join(' • ');
+      } else {
+        lowBanner.classList.add('hidden');
+      }
+
+      // 4. Auto-Adjusting Quick Entry Grid
+      const showQuick = s.showSalesQuick !== false;
+      const qNums = s.salesQuickNums || [2, 3, 5];
+      let cardsHtml = '';
+
+      // Menu Items (Soup, Water, + custom items)
+      state.menuItems.filter((m) => m.active !== false).forEach((m) => {
+        cardsHtml += `
+          <div class="bg-creamSoft rounded-2xl p-3 border border-tan/35 flex flex-col justify-between gap-2 shadow-sm">
+            <button onclick="recordMenuSale('${m.id}', 1)" class="text-left active:scale-[0.98] transition">
+              <div class="flex items-center justify-between">
+                <span class="text-2xl">${m.emoji}</span>
+                <span class="px-2 py-0.5 rounded-lg bg-white text-[11px] font-extrabold text-choco border border-tan/30">₹${m.price}</span>
+              </div>
+              <p class="text-sm font-extrabold text-choco mt-1.5 leading-tight">${m.name}</p>
+              <p class="text-[10px] font-semibold text-choco/60">ટચ કરો = +1</p>
+            </button>
+            <div class="flex gap-1 flex-wrap pt-1 border-t border-tan/20">
+              ${showQuick ? qNums.map((n) => `
+                <button onclick="recordMenuSale('${m.id}', ${n})"
+                  class="flex-1 min-w-[34px] py-1.5 rounded-xl bg-white hover:bg-tanSoft border border-tan/35 text-[11px] font-extrabold text-choco active:scale-95 transition">+${n}</button>
+              `).join('') : ''}
+              <button onclick="openCustomMenuQty('${m.id}')"
+                class="px-2 py-1.5 rounded-xl bg-choco text-white text-[11px] font-extrabold active:scale-95 transition">+અન્ય</button>
+            </div>
+          </div>`;
+      });
+
+      // Active Offers (Auto-hidden with no gap when OFF)
+      state.offers.filter((o) => o.active).forEach((o) => {
+        cardsHtml += `
+          <button onclick="recordOfferSale('${o.id}')"
+            class="bg-gradient-to-br from-amber-100 to-tanSoft rounded-2xl p-3 border-2 border-tan text-left flex flex-col justify-between gap-2 shadow-sm active:scale-[0.97] transition">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-2xl">${o.emoji || '🔥'}</span>
+              <span class="px-2 py-0.5 rounded-lg bg-choco text-white text-[10px] font-extrabold">ઓફર</span>
+            </div>
+            <div>
+              <p class="text-sm font-extrabold text-choco leading-tight">${o.name}</p>
+              <p class="text-[10px] font-bold text-choco/70 mt-0.5">1 ટચમાં એન્ટ્રી</p>
+            </div>
+          </button>`;
+      });
+
+      // Maska Bun 6-Flavor Card
+      cardsHtml += `
+        <button onclick="openBunModal()"
+          class="bg-creamSoft rounded-2xl p-3 border border-tan/35 text-left flex flex-col justify-between gap-2 shadow-sm active:scale-[0.97] transition">
+          <div class="flex items-center justify-between w-full">
+            <span class="text-2xl">🍔</span>
+            <span class="px-2 py-0.5 rounded-lg bg-white text-[10px] font-extrabold text-choco border border-tan/30">${state.bunFlavors.length} ફ્લેવર</span>
+          </div>
+          <div>
+            <p class="text-sm font-extrabold text-choco leading-tight">મસ્કા બન</p>
+            <p class="text-[10px] font-semibold text-choco/60 mt-0.5">₹29 થી ₹59 →</p>
+          </div>
+        </button>`;
+
+      // Extra Cup / Spoon Card
+      cardsHtml += `
+        <button onclick="openExtraModal()"
+          class="bg-stone-50 rounded-2xl p-3 border border-stone-200 text-left flex flex-col justify-between gap-2 shadow-sm active:scale-[0.97] transition">
+          <div class="flex items-center justify-between w-full">
+            <span class="text-2xl">🥄</span>
+            <span class="px-2 py-0.5 rounded-lg bg-white text-[10px] font-extrabold text-choco/70 border border-stone-200">એક્સ્ટ્રા</span>
+          </div>
+          <div>
+            <p class="text-sm font-extrabold text-choco leading-tight">એક્સ્ટ્રા કપ / ચમચી</p>
+            <p class="text-[10px] font-semibold text-choco/60 mt-0.5">સ્ટોકમાંથી બાદ કરો →</p>
+          </div>
+        </button>`;
+
+      document.getElementById('quickEntryGrid').innerHTML = cardsHtml;
+
+      // 5. Mini Live Stock Bars (Home)
+      document.getElementById('miniStockBars').innerHTML = state.stockItems.map((st) => {
+        const pct = Math.min(100, Math.round((st.qty / Math.max(1, st.baseline || 100)) * 100));
+        const isLow = st.qty <= st.alertLimit;
+        const barColor = isLow ? 'bg-alertRed' : pct < 50 ? 'bg-amber-500' : 'bg-profit';
+        return `
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-bold text-choco">${st.emoji} ${st.name}</span>
+              <span class="font-extrabold ${isLow ? 'text-alertRed' : 'text-choco'}">${st.qty} બાકી ${isLow ? '⚠️' : ''}</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-creamSoft overflow-hidden">
+              <div class="h-full rounded-full ${barColor} transition-all" style="width:${pct}%"></div>
+            </div>
+          </div>`;
+      }).join('');
+
+      // 6. Recent Entries (Home + Report Log)
+      const renderTxRow = (tx) => `
+        <div class="flex items-center justify-between bg-creamSoft/70 rounded-xl px-3 py-2 border border-tan/20">
+          <div class="min-w-0">
+            <p class="text-xs font-extrabold text-choco truncate">${tx.desc} <span class="text-choco/65">×${tx.qty}</span></p>
+            <p class="text-[10px] font-semibold text-choco/55">👤 ${tx.member} • ${tx.time}</p>
+          </div>
+          <span class="text-xs font-extrabold ${tx.type === 'stock' ? 'text-sky-700' : tx.type === 'extra' ? 'text-alertRed' : 'text-choco'} shrink-0 ml-2">
+            ${tx.type === 'stock' ? `+${tx.qty}` : tx.type === 'extra' ? `-${tx.qty}` : `×${tx.qty}`}
+          </span>
+        </div>`;
+      const recentEl = document.getElementById('recentTxList');
+      const fullLogEl = document.getElementById('fullActivityLog');
+      if (state.transactions.length === 0) {
+        recentEl.innerHTML = '<p class="text-xs text-choco/50 text-center py-4 font-medium">હજી સુધી કોઈ એન્ટ્રી નથી.</p>';
+        fullLogEl.innerHTML = recentEl.innerHTML;
+      } else {
+        recentEl.innerHTML = state.transactions.slice(0, 6).map(renderTxRow).join('');
+        fullLogEl.innerHTML = state.transactions.map(renderTxRow).join('');
+      }
+
+      // 7. Stock Tab
+      document.getElementById('stockAdminAddBar').classList.toggle('hidden', !admin);
+      document.getElementById('stockCardsGrid').innerHTML = state.stockItems.map((st) => {
+        const pct = Math.min(100, Math.round((st.qty / Math.max(1, st.baseline || 100)) * 100));
+        const isLow = st.qty <= st.alertLimit;
+        const barColor = isLow ? 'bg-alertRed' : pct < 50 ? 'bg-amber-500' : 'bg-profit';
+        return `
+          <div class="bg-creamSoft rounded-2xl p-3 border ${isLow ? 'border-red-300' : 'border-tan/30'} space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="text-sm font-extrabold text-choco">${st.emoji} ${st.name}</p>
+                <p class="text-[11px] font-bold ${isLow ? 'text-alertRed' : 'text-choco/60'}">${st.qty} બાકી • એલર્ટ ≤ ${st.alertLimit}</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="adjustStockManual('${st.id}', -1)" class="w-8 h-8 rounded-xl bg-white border border-tan/40 font-extrabold text-choco active:scale-90">−</button>
+                <button onclick="adjustStockManual('${st.id}', 1)" class="w-8 h-8 rounded-xl bg-choco text-white font-extrabold active:scale-90">+</button>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-white overflow-hidden">
+              <div class="h-full rounded-full ${barColor}" style="width:${pct}%"></div>
+            </div>
+          </div>`;
+      }).join('');
+
+      const sel = document.getElementById('stockItemSelect');
+      const prevSel = sel.value;
+      sel.innerHTML = state.stockItems.map((st) => `<option value="${st.id}">${st.emoji} ${st.name}</option>`).join('');
+      if (prevSel && state.stockItems.some((s) => s.id === prevSel)) sel.value = prevSel;
+      onStockItemChange();
+
+      // 8. Report Tab
+      document.getElementById('reportFinancialCards').classList.toggle('hidden', hideFin);
+      document.getElementById('partnerSplitCard').classList.toggle('hidden', hideFin);
+      document.getElementById('reportPrivacyNotice').classList.toggle('hidden', !hideFin);
+      document.getElementById('thSales').classList.toggle('hidden', hideFin);
+      document.getElementById('thCogs').classList.toggle('hidden', hideFin);
+      document.getElementById('thProfit').classList.toggle('hidden', hideFin);
+
+      document.getElementById('repTotalSales').textContent = fmtMoney(totalSales);
+      document.getElementById('repTotalCogs').textContent = fmtMoney(totalCogs);
+      document.getElementById('repTotalProfit').textContent = fmtMoney(netProfit);
+
+      const totalPct = state.team.reduce((acc, m) => acc + (Number(m.profitPercent) || 0), 0);
+      document.getElementById('partnerSplitTotalBadge').textContent = `કુલ: ${totalPct}%`;
+      document.getElementById('partnerSplitList').innerHTML = state.team.map((m) => {
+        const share = ((netProfit * (Number(m.profitPercent) || 0)) / 100).toFixed(1);
+        return `
+          <div class="bg-creamSoft rounded-xl px-3 py-2 border border-tan/25 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-extrabold text-choco">${m.isMain ? '👑 ' : ''}${m.name}</p>
+              <p class="text-[10px] font-bold text-choco/60">${m.profitPercent}% ભાગ</p>
+            </div>
+            <p class="text-sm font-extrabold text-profit">₹${share}</p>
+          </div>`;
+      }).join('');
+
+      const rows = computeBreakdown();
+      document.getElementById('breakdownBody').innerHTML = rows.length ? rows.map((r) => `
+        <tr>
+          <td class="py-2 pr-2 font-bold text-choco">${r.desc}</td>
+          <td class="py-2 px-1.5 text-center font-extrabold">${r.qty}</td>
+          <td class="py-2 px-1.5 text-right font-bold ${hideFin ? 'hidden' : ''}">${fmtMoney(r.sales)}</td>
+          <td class="py-2 px-1.5 text-right text-amber-700 font-bold ${hideFin ? 'hidden' : ''}">${fmtMoney(r.cogs)}</td>
+          <td class="py-2 pl-1.5 text-right text-profit font-extrabold ${hideFin ? 'hidden' : ''}">${fmtMoney(r.profit)}</td>
+        </tr>
+      `).join('') : `<tr><td colspan="5" class="py-4 text-center text-choco/50">કોઈ વેચાણ નથી.</td></tr>`;
+
+      document.getElementById('breakdownFoot').innerHTML = `
+        <tr>
+          <td class="py-2 pr-2">કુલ</td>
+          <td class="py-2 px-1.5 text-center">${rows.reduce((a, r) => a + r.qty, 0)}</td>
+          <td class="py-2 px-1.5 text-right ${hideFin ? 'hidden' : ''}">${fmtMoney(totalSales)}</td>
+          <td class="py-2 px-1.5 text-right text-amber-700 ${hideFin ? 'hidden' : ''}">${fmtMoney(totalCogs)}</td>
+          <td class="py-2 pl-1.5 text-right text-profit ${hideFin ? 'hidden' : ''}">${fmtMoney(netProfit)}</td>
+        </tr>`;
+
+      // History & Monthly Rent
+      document.getElementById('historyDaysBadge').textContent = `${state.history.length} દિવસ`;
+      const histProfit = state.history.reduce((a, d) => a + (d.netProfit || 0), 0) + netProfit;
+      document.getElementById('monthlyGrossProfit').textContent = fmtMoney(histProfit);
+      document.getElementById('rentToggleCheckbox').checked = !!s.deductMonthlyRent;
+      document.getElementById('monthlyNetRow').classList.toggle('hidden', !s.deductMonthlyRent);
+      document.getElementById('monthlyNetProfit').textContent = fmtMoney(histProfit - 10000);
+
+      document.getElementById('historyList').innerHTML = state.history.length ? state.history.map((d) => `
+        <div class="bg-creamSoft rounded-xl px-3 py-2 border border-tan/25 flex items-center justify-between text-xs">
+          <div>
+            <p class="font-extrabold text-choco">📅 ${d.date}</p>
+            <p class="text-[10px] font-semibold text-choco/60">વેચાણ: ${fmtMoney(d.totalSales)} • COGS: ${fmtMoney(d.totalCogs)}</p>
+          </div>
+          <p class="font-extrabold text-profit">${fmtMoney(d.netProfit)}</p>
+        </div>
+      `).join('') : '<p class="text-xs text-choco/50 text-center py-3 font-medium">હજી સુધી કોઈ જૂનો દિવસ સેવ થયો નથી.</p>';
+
+      document.getElementById('waShareLink').href = `https://wa.me/?text=${encodeURIComponent(buildWhatsAppText())}`;
+
+      // 9. Settings Tab
+      document.getElementById('adminLockBanner').classList.toggle('hidden', admin);
+      document.getElementById('adminSettingsSection').classList.toggle('hidden', !admin);
+      if (admin) renderSettingsLists();
+    }
+
+    function renderSettingsLists() {
+      const s = state.settings;
+      const tg = s.telegram || {};
+
+      document.getElementById('settingsMenuList').innerHTML = state.menuItems.map((m) => `
+        <div class="flex items-center justify-between bg-creamSoft rounded-xl px-3 py-2 border border-tan/25">
+          <div>
+            <p class="text-xs font-extrabold text-choco">${m.emoji} ${m.name}</p>
+            <p class="text-[10px] font-bold text-choco/60">ભાવ: ₹${m.price} • COGS: ₹${m.cogs}</p>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="openMenuItemModal('${m.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-tan/40 text-[11px] font-bold">એડિટ</button>
+            <button onclick="deleteMenuItem('${m.id}')" class="px-2 py-1 rounded-lg bg-alertBg text-alertRed text-[11px] font-bold">✕</button>
+          </div>
+        </div>`).join('');
+
+      document.getElementById('settingsFlavorList').innerHTML = state.bunFlavors.map((f) => `
+        <div class="flex items-center justify-between bg-creamSoft rounded-xl px-3 py-2 border border-tan/25">
+          <div>
+            <p class="text-xs font-extrabold text-choco">🍔 ${f.name}</p>
+            <p class="text-[10px] font-bold text-choco/60">ભાવ: ₹${f.price} • COGS: ₹${f.cogs}</p>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="openFlavorModal('${f.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-tan/40 text-[11px] font-bold">એડિટ</button>
+            <button onclick="deleteFlavor('${f.id}')" class="px-2 py-1 rounded-lg bg-alertBg text-alertRed text-[11px] font-bold">✕</button>
+          </div>
+        </div>`).join('');
+
+      document.getElementById('settingsOfferList').innerHTML = state.offers.map((o) => `
+        <div class="flex items-center justify-between bg-creamSoft rounded-xl px-3 py-2 border border-tan/25 gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-extrabold text-choco truncate">${o.emoji || '🔥'} ${o.name}</p>
+            <p class="text-[10px] font-bold text-choco/60">₹${o.price} • COGS ₹${o.cogs}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="toggleOfferActive('${o.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${o.active ? 'bg-profit text-white' : 'bg-stone-300 text-choco'}">${o.active ? 'ON' : 'OFF'}</button>
+            <button onclick="openOfferModal('${o.id}')" class="px-2 py-1 rounded-lg bg-white border border-tan/40 text-[11px] font-bold">એડિટ</button>
+            <button onclick="deleteOffer('${o.id}')" class="px-2 py-1 rounded-lg bg-alertBg text-alertRed text-[11px] font-bold">✕</button>
+          </div>
+        </div>`).join('');
+
+      document.getElementById('settingsStockList').innerHTML = state.stockItems.map((st) => `
+        <div class="flex items-center justify-between bg-creamSoft rounded-xl px-3 py-2 border border-tan/25">
+          <div>
+            <p class="text-xs font-extrabold text-choco">${st.emoji} ${st.name}</p>
+            <p class="text-[10px] font-bold text-choco/60">બાકી: ${st.qty} • એલર્ટ ≤ ${st.alertLimit} • ₹${st.unitCost}/નંગ</p>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="openStockItemModal('${st.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-tan/40 text-[11px] font-bold">એડિટ</button>
+            <button onclick="deleteStockItem('${st.id}')" class="px-2 py-1 rounded-lg bg-alertBg text-alertRed text-[11px] font-bold">✕</button>
+          </div>
+        </div>`).join('');
+
+      const totalPct = state.team.reduce((a, m) => a + (Number(m.profitPercent) || 0), 0);
+      document.getElementById('teamPercentTotalText').textContent = `કુલ ભાગ: ${totalPct}%`;
+      document.getElementById('settingsTeamList').innerHTML = state.team.map((m) => `
+        <div class="flex items-center justify-between bg-creamSoft rounded-xl px-3 py-2 border border-tan/25">
+          <div>
+            <p class="text-xs font-extrabold text-choco">${m.isMain ? '👑 ' : '👤 '}${m.name}</p>
+            <p class="text-[10px] font-bold text-profit">${m.profitPercent}% પ્રોફિટ ભાગ</p>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="openTeamMemberModal('${m.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-tan/40 text-[11px] font-bold">એડિટ</button>
+            ${m.isMain ? '' : `<button onclick="deleteTeamMember('${m.id}')" class="px-2 py-1 rounded-lg bg-alertBg text-alertRed text-[11px] font-bold">✕</button>`}
+          </div>
+        </div>`).join('');
+
+      // Populate Inputs
+      document.getElementById('setShowSalesQuick').checked = s.showSalesQuick !== false;
+      document.getElementById('setSalesQuickNums').value = (s.salesQuickNums || [2, 3, 5]).join(', ');
+      document.getElementById('setShowExtraQuick').checked = s.showExtraQuick !== false;
+      document.getElementById('setExtraQuickNums').value = (s.extraQuickNums || [1, 2, 5]).join(', ');
+      document.getElementById('setHideProfit').checked = !!s.hideProfitForStaff;
+      document.getElementById('setAdminPin').value = s.adminPin || '1234';
+      document.getElementById('setTgEnabled').checked = !!tg.enabled;
+      document.getElementById('setTgToken').value = tg.botToken || '';
+      document.getElementById('setTgChatId').value = tg.chatId || '';
+      document.getElementById('setTgOnSale').checked = tg.onSale !== false;
+      document.getElementById('setTgOnExtraStock').checked = tg.onExtraStock !== false;
+      document.getElementById('setTgOnLowStock').checked = tg.onLowStock !== false;
+      document.getElementById('setTgOnClosing').checked = tg.onClosing !== false;
+    }
+
+    // --- EXPOSE FUNCTIONS TO WINDOW ---
+    Object.assign(window, {
+      switchTab,
+      switchSettingsSubTab,
+      openProfileModal,
+      closeProfileModal,
+      selectMember,
+      openPinModal,
+      closePinModal,
+      verifyAdminPin,
+      openStepperModal,
+      closeStepperModal,
+      adjustStepper,
+      confirmStepper,
+      openBunModal,
+      closeBunModal,
+      openCustomBunQty,
+      openExtraModal,
+      closeExtraModal,
+      openCustomExtraQty,
+      openCustomMenuQty,
+      recordMenuSale,
+      recordOfferSale,
+      recordBunFlavorSale,
+      recordExtra,
+      undoLastAction,
+      onStockItemChange,
+      updateStockPreview,
+      handleAddStockPacket,
+      adjustStockManual,
+      openMenuItemModal,
+      deleteMenuItem,
+      openFlavorModal,
+      deleteFlavor,
+      openOfferModal,
+      toggleOfferActive,
+      deleteOffer,
+      openStockItemModal,
+      deleteStockItem,
+      openTeamMemberModal,
+      deleteTeamMember,
+      closeEditorModal,
+      submitEditorForm,
+      saveQuickButtonsConfig,
+      saveSecuritySettings,
+      saveTelegramSettings,
+      sendTelegramTestMessage,
+      copyWhatsAppReport,
+      downloadCSV,
+      toggleMonthlyRent,
+      requestResetDay,
+      closeResetModal,
+      confirmResetToday,
+      handleCommandSubmit,
+      handleAIDrawerSubmit,
+      sendAIPromptChip,
+      openAIDrawer,
+      closeAIDrawer,
+      startVoiceCommand,
+    });
+
+    // --- INSTANT ZERO-FREEZE BOOTSTRAP ---
+    renderAll();
+    initFirebaseBackground();
+  </script>
+</body>
+</html>
