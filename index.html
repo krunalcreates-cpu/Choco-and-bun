@@ -42,8 +42,8 @@
     }
     .quick-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 0.75rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.45rem;
     }
     .no-scrollbar::-webkit-scrollbar {
       display: none;
@@ -72,45 +72,39 @@
   <!-- Mobile-First App Shell -->
   <div class="w-full max-w-[480px] min-h-screen bg-cream flex flex-col relative shadow-2xl">
 
-    <!-- 1. CLEAN 2-ROW STICKY HEADER -->
-    <header class="sticky top-0 z-30 bg-choco text-white px-3.5 pt-2.5 pb-2.5 rounded-b-2xl shadow-md space-y-2">
-      <!-- Row 1: Brand + Location + Live Status + Telegram Badge -->
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5 text-tan" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 10h11v4a5 5 0 01-5 5H10a5 5 0 01-5-5v-4z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M16 11h1.5a2.5 2.5 0 010 5H16" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 6c0-1 1-1.5 1-2.5M12 6c0-1 1-1.5 1-2.5" />
-            </svg>
-          </div>
-          <div class="min-w-0">
-            <h1 class="text-base font-extrabold leading-tight tracking-tight">Choco &amp; Bun</h1>
-            <p class="text-[11px] text-tanSoft/90 flex items-center gap-1.5 flex-wrap">
-              <span>ખોડલ ફાર્મ, નિકોલ</span>
-              <span>•</span>
-              <span id="syncBadge" class="inline-flex items-center gap-1 font-bold text-amber-200">
-                <span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> લોકલ સેવ
-              </span>
-              <span id="tgActiveBadge" class="hidden inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-sky-500/25 text-sky-200 text-[10px] font-extrabold" title="Telegram ઓટો-મેસેજ ચાલુ છે">✈️ TG</span>
-            </p>
-          </div>
+    <!-- 1. COMPACT 1-ROW STICKY HEADER -->
+    <header class="sticky top-0 z-30 bg-choco text-white px-2.5 py-2 rounded-b-xl shadow-md flex items-center justify-between gap-1.5">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <div class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4 text-tan" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 10h11v4a5 5 0 01-5 5H10a5 5 0 01-5-5v-4z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11h1.5a2.5 2.5 0 010 5H16" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 6c0-1 1-1.5 1-2.5M12 6c0-1 1-1.5 1-2.5" />
+          </svg>
+        </div>
+        <div class="min-w-0 leading-tight">
+          <h1 class="text-[13px] font-extrabold tracking-tight truncate">Choco &amp; Bun</h1>
+          <p class="text-[9.5px] text-tanSoft/90 flex items-center gap-1 whitespace-nowrap">
+            <span id="syncBadge" class="inline-flex items-center gap-1 font-bold text-amber-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block"></span> લોકલ સેવ
+            </span>
+            <span id="tgActiveBadge" class="hidden inline-flex items-center gap-0.5 px-1 rounded bg-sky-500/25 text-sky-200 text-[9px] font-extrabold" title="Telegram ઓટો-મેસેજ ચાલુ છે">✈️ TG</span>
+          </p>
         </div>
       </div>
 
-      <!-- Row 2: Active User Switcher + Undo Button -->
-      <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-white/10">
+      <div class="flex items-center gap-1.5 shrink-0">
         <button id="userChipBtn" onclick="openProfileModal()"
-          class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition text-xs font-extrabold">
+          class="flex items-center gap-1 px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 active:scale-95 transition text-[11px] font-extrabold whitespace-nowrap">
           <span id="userChipText">👑 Krunal</span>
-          <svg class="w-3.5 h-3.5 text-tanSoft" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <svg class="w-3 h-3 text-tanSoft" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
           </svg>
         </button>
 
         <button id="undoBtn" onclick="undoLastAction()" disabled
-          class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition bg-tan text-choco hover:brightness-105 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          class="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition bg-tan text-choco hover:brightness-105 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap">
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a5 5 0 015 5v2M3 10l4-4m-4 4l4 4" />
           </svg>
           <span>Undo</span>
@@ -118,62 +112,55 @@
       </div>
     </header>
 
-    <!-- MAIN SCROLLABLE CONTENT -->
-    <main id="mainContent" class="flex-1 px-3.5 pt-3.5 pb-36 space-y-3.5">
+    <!-- MAIN CONTENT (ONE-SCREEN COMPACT SHELL) -->
+    <main id="mainContent" class="flex-1 px-2 pt-2 pb-[102px] space-y-2">
 
       <!-- ========================================= -->
-      <!-- TAB 1: હિસાબ (HOME — ONLY UNIT COUNTS)    -->
+      <!-- TAB 1: હિસાબ (HOME — ONE-SCREEN DASHBOARD) -->
       <!-- ========================================= -->
-      <section id="tab-home" class="space-y-3.5">
+      <section id="tab-home" class="space-y-2">
 
-        <!-- Top Unit-Count Summary Strip (NO Sales/COGS/Profit here) -->
-        <div id="homeUnitStrip" class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+        <!-- Top Unit-Count Summary Strip (Compact 1-Row Pills, NO ₹ values) -->
+        <div id="homeUnitStrip" class="flex gap-1.5 overflow-x-auto no-scrollbar"></div>
 
-        <!-- Red Low-Stock Alert Banner -->
-        <div id="lowStockBanner" class="hidden bg-alertBg border border-red-300 rounded-2xl p-3 flex items-center justify-between gap-2 shadow-sm animate-slide-up">
-          <div class="flex items-start gap-2 min-w-0">
-            <div class="w-8 h-8 rounded-xl bg-red-200/70 text-alertRed flex items-center justify-center shrink-0 mt-0.5">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
-              </svg>
-            </div>
-            <div class="min-w-0">
-              <p class="text-xs font-extrabold text-alertRed">⚠️ એલર્ટ: સ્ટોક ઓછો છે!</p>
-              <p id="lowStockText" class="text-[11px] font-semibold text-red-800 leading-snug"></p>
-            </div>
+        <!-- Compact Red Low-Stock Alert Banner -->
+        <div id="lowStockBanner" class="hidden bg-alertBg border border-red-300 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2 shadow-sm animate-slide-up">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="text-xs shrink-0">⚠️</span>
+            <p id="lowStockText" class="text-[10.5px] font-bold text-red-800 truncate"></p>
           </div>
           <button onclick="switchTab('stock')"
-            class="shrink-0 bg-choco text-white text-[11px] font-extrabold px-3 py-2 rounded-xl shadow active:scale-95 transition">
-            + નવો સ્ટોક
+            class="shrink-0 bg-choco text-white text-[10px] font-extrabold px-2 py-1 rounded-lg shadow active:scale-95 transition whitespace-nowrap">
+            + સ્ટોક
           </button>
         </div>
 
-        <!-- Auto-Adjusting Quick Tap Grid -->
-        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-tan/25">
-          <div class="flex items-center justify-between mb-2.5">
-            <h2 class="text-sm font-extrabold text-choco">ઝડપી એન્ટ્રી (Quick Tap)</h2>
-            <span class="text-[11px] font-semibold text-choco/55">1 ટચમાં લાઈવ અપડેટ</span>
+        <!-- 2-Column Compact Quick Tap Grid -->
+        <div class="bg-white rounded-2xl p-2 shadow-sm border border-tan/25">
+          <div class="flex items-center justify-between mb-1.5 px-0.5">
+            <h2 class="text-[11px] font-extrabold text-choco">ઝડપી એન્ટ્રી (Quick Tap)</h2>
+            <span class="text-[10px] font-semibold text-choco/55">1 ટચ = +1</span>
           </div>
           <div id="quickEntryGrid" class="quick-grid"></div>
         </div>
 
-        <!-- Compact Live Stock Strip -->
-        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-tan/25">
-          <div class="flex items-center justify-between mb-2.5">
-            <h2 class="text-sm font-extrabold text-choco">લાઈવ સ્ટોક</h2>
-            <button onclick="switchTab('stock')" class="text-[11px] font-bold text-tan hover:underline">બધો સ્ટોક →</button>
+        <!-- Compact 2-Column Live Stock Bars -->
+        <div class="bg-white rounded-2xl p-2 shadow-sm border border-tan/25">
+          <div class="flex items-center justify-between mb-1.5 px-0.5">
+            <h2 class="text-[11px] font-extrabold text-choco">લાઈવ સ્ટોક</h2>
+            <button onclick="switchTab('stock')" class="text-[10px] font-bold text-tan hover:underline">બધો સ્ટોક →</button>
           </div>
-          <div id="miniStockBars" class="space-y-2.5"></div>
+          <div id="miniStockBars" class="grid grid-cols-2 gap-x-2.5 gap-y-1.5"></div>
         </div>
 
-        <!-- Recent Live Entries -->
-        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-tan/25">
-          <div class="flex items-center justify-between mb-2.5">
-            <h2 class="text-sm font-extrabold text-choco">છેલ્લી એન્ટ્રી (લાઈવ)</h2>
-            <button onclick="switchTab('report')" class="text-[11px] font-bold text-tan hover:underline">બધો રિપોર્ટ →</button>
+        <!-- Ultra-Compact Recent Live Entries (Latest 2) -->
+        <div class="bg-white rounded-2xl p-2 shadow-sm border border-tan/25">
+          <div class="flex items-center justify-between mb-1 px-0.5">
+            <h2 class="text-[11px] font-extrabold text-choco">છેલ્લી એન્ટ્રી</h2>
+            <button onclick="switchTab('report')" class="text-[10px] font-bold text-tan hover:underline">બધો રિપોર્ટ →</button>
           </div>
-          <div id="recentTxList" class="space-y-2">
-            <p class="text-xs text-choco/50 text-center py-4 font-medium">હજી સુધી કોઈ એન્ટ્રી નથી.</p>
+          <div id="recentTxList" class="space-y-1">
+            <p class="text-[10.5px] text-choco/50 text-center py-1.5 font-medium">હજી સુધી કોઈ એન્ટ્રી નથી.</p>
           </div>
         </div>
 
@@ -400,9 +387,19 @@
             </div>
 
             <div class="bg-white rounded-2xl p-4 shadow-sm border border-tan/25 space-y-3">
-              <div class="flex items-center justify-between">
+              <div class="flex items-center justify-between gap-2">
                 <h3 class="text-sm font-extrabold text-choco">🍔 મસ્કા બન ફ્લેવર્સ</h3>
                 <button onclick="openFlavorModal()" class="px-3 py-1.5 rounded-xl bg-choco text-white text-[11px] font-extrabold active:scale-95">+ નવો ફ્લેવર</button>
+              </div>
+              <div class="bg-amber-50 border border-tan/35 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-[10px] font-extrabold text-choco/75">🔗 1 મસ્કા બન વેચાય ત્યારે કપાતો સ્ટોક:</p>
+                  <div id="settingsBunStockBadges" class="flex flex-wrap gap-1 mt-1"></div>
+                </div>
+                <button type="button" onclick="openBunStockModal()"
+                  class="shrink-0 px-2.5 py-1.5 rounded-lg bg-white hover:bg-tanSoft border border-tan/50 text-[11px] font-extrabold text-choco active:scale-95 transition">
+                  સ્ટોક જોડો
+                </button>
               </div>
               <div id="settingsFlavorList" class="space-y-2"></div>
             </div>
@@ -613,58 +610,58 @@
 
     </main>
 
-    <!-- FIXED SMART COMMAND + VOICE BAR -->
-    <div id="commandBarWrap" class="fixed bottom-16 left-1/2 -translate-x-1/2 w-full max-w-[480px] px-3 py-2 bg-cream/95 backdrop-blur border-t border-tan/25 z-20">
-      <form onsubmit="handleCommandSubmit(event)" class="flex items-center gap-1.5">
+    <!-- COMPACT FIXED SMART COMMAND + VOICE BAR -->
+    <div id="commandBarWrap" class="fixed bottom-[52px] left-1/2 -translate-x-1/2 w-full max-w-[480px] px-2 py-1 bg-cream/95 backdrop-blur border-t border-tan/25 z-20">
+      <form onsubmit="handleCommandSubmit(event)" class="flex items-center gap-1">
         <button type="button" id="micBtn" onclick="startVoiceCommand()" aria-label="Voice input"
-          class="w-10 h-10 rounded-2xl bg-white border border-tan/40 text-choco flex items-center justify-center shrink-0 shadow-sm active:scale-95 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          class="w-8 h-8 rounded-xl bg-white border border-tan/40 text-choco flex items-center justify-center shrink-0 shadow-sm active:scale-95 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8" />
           </svg>
         </button>
         <input id="cmdInput" type="text" autocomplete="off"
-          placeholder='AI ને કહો: "5 soup", "2 rabdi", "ભાવ ₹45 કર"...'
-          class="flex-1 min-w-0 bg-white border border-tan/40 rounded-2xl px-3 py-2.5 text-xs font-semibold text-choco placeholder:text-choco/40 shadow-sm focus:outline-none focus:ring-2 focus:ring-choco" />
+          placeholder='AI: "5 soup", "2 rabdi"...'
+          class="flex-1 min-w-0 h-8 bg-white border border-tan/40 rounded-xl px-2.5 text-[11px] font-semibold text-choco placeholder:text-choco/40 shadow-sm focus:outline-none focus:ring-2 focus:ring-choco" />
         <button type="button" onclick="openAIDrawer()" aria-label="Open Gemini AI Assistant"
-          class="h-10 px-2.5 rounded-2xl bg-gradient-to-br from-amber-300 to-tan text-choco font-extrabold text-xs flex items-center justify-center gap-1 shrink-0 shadow-sm active:scale-95 transition">
+          class="h-8 px-2 rounded-xl bg-gradient-to-br from-amber-300 to-tan text-choco font-extrabold text-[11px] flex items-center justify-center shrink-0 shadow-sm active:scale-95 transition whitespace-nowrap">
           <span>✨ AI</span>
         </button>
         <button type="submit" id="cmdSendBtn" aria-label="Send command"
-          class="w-10 h-10 rounded-2xl bg-choco text-white flex items-center justify-center shrink-0 shadow active:scale-95 transition">
-          <svg class="w-4 h-4 rotate-45 -ml-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          class="w-8 h-8 rounded-xl bg-choco text-white flex items-center justify-center shrink-0 shadow active:scale-95 transition">
+          <svg class="w-3.5 h-3.5 rotate-45 -ml-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-6 6m6-6l6 6" />
           </svg>
         </button>
       </form>
     </div>
 
-    <!-- 4-TAB BOTTOM NAVIGATION BAR -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] h-16 bg-white border-t border-tan/25 grid grid-cols-4 z-30 shadow-[0_-4px_12px_rgba(74,28,9,0.06)]">
+    <!-- COMPACT 4-TAB BOTTOM NAVIGATION BAR -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] h-[52px] bg-white border-t border-tan/25 grid grid-cols-4 z-30 shadow-[0_-4px_12px_rgba(74,28,9,0.06)]">
       <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-choco font-extrabold">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z" />
         </svg>
-        <span class="text-[11px]">હિસાબ</span>
+        <span class="text-[10px] leading-none">હિસાબ</span>
       </button>
       <button onclick="switchTab('stock')" data-tab="stock" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-choco/50 font-semibold">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
         </svg>
-        <span class="text-[11px]">સ્ટોક</span>
+        <span class="text-[10px] leading-none">સ્ટોક</span>
       </button>
       <button onclick="switchTab('report')" data-tab="report" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-choco/50 font-semibold">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-6m4 6V7m4 10v-3M5 21h14" />
         </svg>
-        <span class="text-[11px]">રિપોર્ટ</span>
+        <span class="text-[10px] leading-none">રિપોર્ટ</span>
       </button>
       <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-choco/50 font-semibold">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317a1.724 1.724 0 013.35 0l.234 1.17a1.724 1.724 0 002.186 1.298l1.135-.39a1.724 1.724 0 011.675 2.9l-.842.843a1.724 1.724 0 000 2.44l.842.842a1.724 1.724 0 01-1.675 2.9l-1.135-.39a1.724 1.724 0 00-2.186 1.298l-.234 1.17a1.724 1.724 0 01-3.35 0l-.234-1.17a1.724 1.724 0 00-2.186-1.298l-1.135.39a1.724 1.724 0 01-1.675-2.9l.842-.842a1.724 1.724 0 000-2.44l-.842-.843a1.724 1.724 0 011.675-2.9l1.135.39a1.724 1.724 0 002.186-1.298l.234-1.17z" />
           <circle cx="12" cy="12" r="3" />
         </svg>
-        <span class="text-[11px]">સેટિંગ્સ</span>
+        <span class="text-[10px] leading-none">સેટિંગ્સ</span>
       </button>
     </nav>
 
@@ -731,7 +728,7 @@
         <div class="flex items-center justify-between pb-1 border-b border-tan/20">
           <div>
             <h3 class="text-base font-extrabold text-choco">🍔 મસ્કા બન ફ્લેવર્સ</h3>
-            <p class="text-[11px] text-choco/60 font-medium">બધાનો સ્ટોક એક જ મસ્કા બન કાઉન્ટરમાંથી કપાશે</p>
+            <p id="bunModalSub" class="text-[11px] text-choco/60 font-medium">બધાનો સ્ટોક એક જ મસ્કા બન કાઉન્ટરમાંથી કપાશે</p>
           </div>
           <button onclick="closeBunModal()" class="w-8 h-8 rounded-full bg-creamSoft text-choco font-extrabold flex items-center justify-center">✕</button>
         </div>
@@ -821,7 +818,7 @@
     </div>
 
     <!-- Toast Notification -->
-    <div id="toast" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-50 bg-choco text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-lg whitespace-nowrap max-w-[92vw] truncate animate-slide-up"></div>
+    <div id="toast" class="hidden fixed top-14 left-1/2 -translate-x-1/2 z-50 bg-choco text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-lg whitespace-nowrap max-w-[92vw] truncate animate-slide-up"></div>
 
   </div>
 
@@ -846,6 +843,9 @@
       menuItems: [
         { id: 'soup', emoji: '🍲', name: 'સૂપ', price: 40, cogs: 15, active: true, deductions: [{ stockId: 'cup', qty: 1 }, { stockId: 'spoon', qty: 1 }] },
         { id: 'water_bottle', emoji: '💧', name: 'પાણીની બોટલ', price: 10, cogs: 6, active: true, deductions: [{ stockId: 'water', qty: 1 }] },
+      ],
+      bunDeductions: [
+        { stockId: 'bun', qty: 1 },
       ],
       bunFlavors: [
         { id: 'butter', name: 'Butter Maskabun', price: 29, cogs: 12 },
@@ -897,9 +897,12 @@
       if (!incoming || typeof incoming !== 'object') return base;
       if (Array.isArray(incoming.stockItems) && incoming.stockItems.length) base.stockItems = incoming.stockItems;
       if (Array.isArray(incoming.menuItems) && incoming.menuItems.length) base.menuItems = incoming.menuItems;
+      if (Array.isArray(incoming.bunDeductions)) base.bunDeductions = incoming.bunDeductions;
+      else if (incoming._bunDedSynced) base.bunDeductions = [];
       if (Array.isArray(incoming.bunFlavors) && incoming.bunFlavors.length) base.bunFlavors = incoming.bunFlavors;
-      if (Array.isArray(incoming.offers)) base.offers = incoming.offers;
+      if (Array.isArray(incoming.offers)) base.offers = incoming.offers.map((o) => ({ ...o, deductions: Array.isArray(o.deductions) ? o.deductions : [] }));
       else if (incoming._rtdbSynced) base.offers = [];
+      base.menuItems = base.menuItems.map((m) => ({ ...m, deductions: Array.isArray(m.deductions) ? m.deductions : [] }));
       if (Array.isArray(incoming.team) && incoming.team.length) base.team = incoming.team;
       if (Array.isArray(incoming.transactions)) base.transactions = incoming.transactions;
       if (Array.isArray(incoming.history)) base.history = incoming.history;
@@ -963,6 +966,7 @@
 
     // --- UTILITIES ---
     const uid = (p) => `${p}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const escHtml = (str) => String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const fmtMoney = (n) => {
       const num = Number(n) || 0;
       return `₹${Number.isInteger(num) ? num : num.toFixed(1)}`;
@@ -1013,7 +1017,7 @@
     }
 
     function buildSyncPayload(ts) {
-      return JSON.parse(JSON.stringify({ ...state, _rtdbSynced: true, updatedAt: ts }));
+      return JSON.parse(JSON.stringify({ ...state, _rtdbSynced: true, _bunDedSynced: true, updatedAt: ts }));
     }
 
     async function cleanupFirebase() {
@@ -1097,6 +1101,8 @@
             if (validParam) {
               try { if (window.localStorage) localStorage.setItem(FB_URL_KEY, validParam); } catch (e) {}
               window.history.replaceState({}, '', window.location.pathname + window.location.hash);
+              const fbInpNow = document.getElementById('setFbUrl');
+              if (fbInpNow) fbInpNow.value = validParam;
             }
           }
         }
@@ -1164,7 +1170,99 @@
       }
     }
 
-    // --- CORE BUSINESS ACTIONS ---
+    // --- CORE BUSINESS ACTIONS & STOCK-LINKING HELPERS ---
+    function normalizeDeductions(list) {
+      const merged = {};
+      (Array.isArray(list) ? list : []).forEach((d) => {
+        if (!d || !d.stockId) return;
+        const qty = Number(d.qty) || 0;
+        if (qty > 0 && state.stockItems.some((s) => s.id === d.stockId)) {
+          merged[d.stockId] = (merged[d.stockId] || 0) + qty;
+        }
+      });
+      return Object.entries(merged).map(([stockId, qty]) => ({ stockId, qty }));
+    }
+
+    function upsertDeduction(list, stockId, checked, qty) {
+      const filtered = (Array.isArray(list) ? list : []).filter((d) => d && d.stockId !== stockId);
+      const cleanQty = Math.max(0.5, Number(qty) || 1);
+      if (checked) filtered.push({ stockId, qty: cleanQty });
+      return filtered;
+    }
+
+    function formatDeductionsSummary(deductions) {
+      const valid = normalizeDeductions(deductions);
+      if (!valid.length) return 'કોઈ સ્ટોક જોડેલ નથી';
+      return valid.map((d) => {
+        const st = state.stockItems.find((s) => s.id === d.stockId);
+        return st ? `${st.emoji} ${st.name} ×${d.qty}` : '';
+      }).filter(Boolean).join(', ');
+    }
+
+    function renderDeductionBadgesHtml(deductions) {
+      const valid = normalizeDeductions(deductions);
+      if (!valid.length) {
+        return '<span class="px-2 py-0.5 rounded-full bg-white text-[10px] font-bold text-choco/55 border border-tan/30">કોઈ સ્ટોક જોડેલ નથી</span>';
+      }
+      return valid.map((d) => {
+        const st = state.stockItems.find((s) => s.id === d.stockId);
+        return st
+          ? `<span class="px-2 py-0.5 rounded-full bg-white text-[10px] font-extrabold text-choco border border-tan/35">${escHtml(st.emoji)} ${escHtml(st.name)} ×${d.qty}</span>`
+          : '';
+      }).join('');
+    }
+
+    function getStockUsageLabels(stockId) {
+      const used = [];
+      const bunMatch = (state.bunDeductions || []).find((d) => d && d.stockId === stockId);
+      if (bunMatch) used.push(`🍔 મસ્કા બન ×${bunMatch.qty}`);
+      state.menuItems.forEach((m) => {
+        const found = (m.deductions || []).find((d) => d && d.stockId === stockId);
+        if (found) used.push(`${m.emoji} ${m.name} ×${found.qty}`);
+      });
+      state.offers.forEach((o) => {
+        const found = (o.deductions || []).find((d) => d && d.stockId === stockId);
+        if (found) used.push(`${o.emoji || '🔥'} ${o.name} ×${found.qty}`);
+      });
+      return used;
+    }
+
+    function renderStockPickerHtml(prefix, currentDeductions) {
+      if (!state.stockItems.length) {
+        return '<p class="text-[11px] text-choco/55">પહેલા સ્ટોક આઈટમ ઉમેરો.</p>';
+      }
+      return `<div class="space-y-1.5 max-h-48 overflow-y-auto no-scrollbar pr-0.5">` + state.stockItems.map((s) => {
+        const existing = (Array.isArray(currentDeductions) ? currentDeductions : []).find((d) => d && d.stockId === s.id);
+        const checked = !!existing;
+        const qtyVal = existing ? existing.qty : 1;
+        return `
+          <div class="flex items-center justify-between gap-2 bg-creamSoft rounded-xl px-2.5 py-2 border border-tan/30">
+            <label class="flex items-center gap-2 text-xs font-bold text-choco min-w-0 flex-1 cursor-pointer">
+              <input type="checkbox" class="w-4 h-4 accent-choco shrink-0" data-ded-chk="${prefix}" data-stock-id="${escHtml(s.id)}" ${checked ? 'checked' : ''} />
+              <span class="truncate">${escHtml(s.emoji)} ${escHtml(s.name)}</span>
+            </label>
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="text-[10px] font-bold text-choco/60">×</span>
+              <input type="number" min="0.5" step="0.5" value="${qtyVal}" data-ded-qty="${prefix}" data-stock-id="${escHtml(s.id)}"
+                oninput="const c=this.closest('.flex.items-center.justify-between').querySelector('[data-ded-chk]'); if(c && Number(this.value)>0) c.checked=true;"
+                class="w-14 rounded-lg border border-tan/40 bg-white px-2 py-1 text-xs font-extrabold text-center text-choco" />
+            </div>
+          </div>`;
+      }).join('') + `</div>`;
+    }
+
+    function readStockPicker(prefix) {
+      const result = [];
+      document.querySelectorAll(`[data-ded-chk="${prefix}"]`).forEach((chk) => {
+        if (!chk.checked) return;
+        const stockId = chk.dataset.stockId;
+        const qtyInp = Array.from(document.querySelectorAll(`[data-ded-qty="${prefix}"]`)).find((el) => el.dataset.stockId === stockId);
+        const qty = Math.max(0.5, Number(qtyInp?.value) || 1);
+        result.push({ stockId, qty });
+      });
+      return normalizeDeductions(result);
+    }
+
     function applyStockDeductions(deductions, multiplier = 1) {
       const delta = {};
       (deductions || []).forEach((d) => {
@@ -1239,7 +1337,7 @@
       const q = Math.max(1, parseInt(qty, 10) || 1);
       const sales = q * flavor.price;
       const cogs = q * flavor.cogs;
-      const stockDelta = applyStockDeductions([{ stockId: 'bun', qty: 1 }], q);
+      const stockDelta = applyStockDeductions(state.bunDeductions, q);
       const memberName = getActiveMember()?.name || 'Team';
 
       const tx = {
@@ -1643,6 +1741,8 @@
           </div>
         </div>
       `).join('');
+      const bunSub = document.getElementById('bunModalSub');
+      if (bunSub) bunSub.textContent = `1 બન દીઠ કપાતો સ્ટોક: ${formatDeductionsSummary(state.bunDeductions)}`;
       document.getElementById('bunModal').classList.remove('hidden');
     }
     function closeBunModal() { document.getElementById('bunModal').classList.add('hidden'); }
@@ -1728,29 +1828,31 @@
 
     function openMenuItemModal(editId = null) {
       const item = editId ? state.menuItems.find((m) => m.id === editId) : null;
-      const stockOpts = `<option value="">કોઈ નહીં</option>` + state.stockItems.map((s) => `<option value="${s.id}" ${item?.deductions?.[0]?.stockId === s.id ? 'selected' : ''}>${s.emoji} ${s.name}</option>`).join('');
       openEditorModal(item ? 'મેનુ આઈટમ એડિટ કરો' : 'નવી મેનુ આઈટમ ઉમેરો', `
         <div class="grid grid-cols-4 gap-2">
-          <div><label class="text-[11px] font-bold">ઈમોજી</label><input id="edEmoji" value="${item?.emoji || '☕'}" class="w-full mt-1 rounded-xl border border-tan/40 px-2 py-2 text-center text-base" /></div>
-          <div class="col-span-3"><label class="text-[11px] font-bold">આઈટમનું નામ</label><input id="edName" required value="${item?.name || ''}" placeholder="ઉદા: હોટ ચોકલેટ" class="w-full mt-1 rounded-xl border border-tan/40 px-3 py-2 text-sm font-bold" /></div>
+          <div><label class="text-[11px] font-bold">ઈમોજી</label><input id="edEmoji" value="${escHtml(item?.emoji || '☕')}" class="w-full mt-1 rounded-xl border border-tan/40 px-2 py-2 text-center text-base" /></div>
+          <div class="col-span-3"><label class="text-[11px] font-bold">આઈટમનું નામ</label><input id="edName" required value="${escHtml(item?.name || '')}" placeholder="ઉદા: હોટ ચોકલેટ" class="w-full mt-1 rounded-xl border border-tan/40 px-3 py-2 text-sm font-bold" /></div>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div><label class="text-[11px] font-bold">વેચાણ ભાવ (₹)</label><input id="edPrice" type="number" required value="${item?.price ?? 50}" class="w-full mt-1 rounded-xl border border-tan/40 px-3 py-2 text-sm font-bold" /></div>
           <div><label class="text-[11px] font-bold">પડતર COGS (₹)</label><input id="edCogs" type="number" required value="${item?.cogs ?? 20}" class="w-full mt-1 rounded-xl border border-tan/40 px-3 py-2 text-sm font-bold" /></div>
         </div>
-        <div><label class="text-[11px] font-bold">કયો સ્ટોક કપાય? (1 નંગ દીઠ)</label><select id="edStockId" class="w-full mt-1 rounded-xl border border-tan/40 px-3 py-2 text-sm font-bold bg-creamSoft">${stockOpts}</select></div>
+        <div class="space-y-1.5">
+          <label class="block text-[11px] font-bold text-choco">🔗 કયો સ્ટોક કપાય? (1 નંગ દીઠ — એકથી વધુ પસંદ કરી શકો)</label>
+          ${renderStockPickerHtml('menu', item?.deductions || [])}
+        </div>
       `, () => {
         const emoji = document.getElementById('edEmoji').value.trim() || '🍽️';
         const name = document.getElementById('edName').value.trim();
         const price = Number(document.getElementById('edPrice').value) || 0;
         const cogs = Number(document.getElementById('edCogs').value) || 0;
-        const sid = document.getElementById('edStockId').value;
+        const deductions = readStockPicker('menu');
         if (!name) return;
         if (item) {
           item.emoji = emoji; item.name = name; item.price = price; item.cogs = cogs;
-          if (sid) item.deductions = [{ stockId: sid, qty: 1 }];
+          item.deductions = deductions;
         } else {
-          state.menuItems.push({ id: uid('menu'), emoji, name, price, cogs, active: true, deductions: sid ? [{ stockId: sid, qty: 1 }] : [] });
+          state.menuItems.push({ id: uid('menu'), emoji, name, price, cogs, active: true, deductions });
         }
         saveSharedState();
         showToast('✅ મેનુ સેવ થયું!');
@@ -1762,13 +1864,30 @@
       showToast('🗑️ આઈટમ હટાવાઈ');
     }
 
+    function openBunStockModal() {
+      openEditorModal('🍔 મસ્કા બન સાથે જોડાયેલ સ્ટોક', `
+        <p class="text-xs text-choco/70 font-medium leading-snug">
+          કોઈ પણ મસ્કા બન ફ્લેવર વેચાય ત્યારે <strong>1 નંગ દીઠ</strong> નીચે પસંદ કરેલો બધો સ્ટોક આપોઆપ કપાશે (જેમ કે મસ્કા બન ×1, Paper Plate ×1).
+        </p>
+        ${renderStockPickerHtml('bun', state.bunDeductions)}
+      `, () => {
+        state.bunDeductions = readStockPicker('bun');
+        saveSharedState();
+        showToast('✅ મસ્કા બન સ્ટોક લિંક સેવ થયું!');
+      });
+    }
+
     function openFlavorModal(editId = null) {
       const f = editId ? state.bunFlavors.find((x) => x.id === editId) : null;
       openEditorModal(f ? 'ફ્લેવર એડિટ કરો' : 'નવો મસ્કા બન ફ્લેવર', `
-        <div><label class="text-[11px] font-bold">ફ્લેવરનું નામ</label><input id="edFName" required value="${f?.name || ''}" placeholder="ઉદા: Cheese Maskabun" class="w-full mt-1 rounded-xl border border-tan/40 px-3 py-2 text-sm font-bold" /></div>
+        <div><label class="text-[11px] font-bold">ફ્લેવરનું નામ</label><input id="edFName" required value="${escHtml(f?.name || '')}" placeholder="ઉદા: Cheese Maskabun" class="w-full mt-1 rounded-xl border border-tan/40 px-3 py-2 text-sm font-bold" /></div>
         <div class="grid grid-cols-2 gap-2">
           <div><label class="text-[11px] font-bold">વેચાણ ભાવ (₹)</label><input id="edFPrice" type="number" required value="${f?.price ?? 49}" class="w-full mt-1 rounded-xl border border-tan/40 px-3 py-2 text-sm font-bold" /></div>
           <div><label class="text-[11px] font-bold">પડતર COGS (₹)</label><input id="edFCogs" type="number" required value="${f?.cogs ?? 20}" class="w-full mt-1 rounded-xl border border-tan/40 px-3 py-2 text-sm font-bold" /></div>
+        </div>
+        <div class="bg-amber-50 border border-tan/35 rounded-xl px-3 py-2 text-[11px] text-choco/80 font-semibold">
+          🔗 1 બન દીઠ કપાતો સ્ટોક: <strong>${escHtml(formatDeductionsSummary(state.bunDeductions))}</strong>
+          <div class="text-[10px] text-choco/60 mt-0.5">આ બદલવા માટે "મસ્કા બન ફ્લેવર્સ" કાર્ડમાં "સ્ટોક જોડો" બટન વાપરો.</div>
         </div>
       `, () => {
         const name = document.getElementById('edFName').value.trim();
@@ -1789,21 +1908,27 @@
 
     function openOfferModal(editId = null) {
       const o = editId ? state.offers.find((x) => x.id === editId) : null;
+      const defaultOfferDed = o ? (o.deductions || []) : [{ stockId: 'cup', qty: 3 }, { stockId: 'spoon', qty: 3 }];
       openEditorModal(o ? 'ઓફર એડિટ કરો' : 'નવી ઓફર / કોમ્બો ઉમેરો', `
-        <div><label class="text-[11px] font-bold">ઓફરનું નામ</label><input id="edOName" required value="${o?.name || ''}" placeholder="ઉદા: 2 સૂપ + 1 બન = ₹99" class="w-full mt-1 rounded-xl border border-tan/40 px-3 py-2 text-sm font-bold" /></div>
+        <div><label class="text-[11px] font-bold">ઓફરનું નામ</label><input id="edOName" required value="${escHtml(o?.name || '')}" placeholder="ઉદા: 2 સૂપ + 1 બન = ₹99" class="w-full mt-1 rounded-xl border border-tan/40 px-3 py-2 text-sm font-bold" /></div>
         <div class="grid grid-cols-3 gap-2">
           <div><label class="text-[11px] font-bold">ભાવ (₹)</label><input id="edOPrice" type="number" required value="${o?.price ?? 100}" class="w-full mt-1 rounded-xl border border-tan/40 px-2.5 py-2 text-sm font-bold" /></div>
           <div><label class="text-[11px] font-bold">COGS (₹)</label><input id="edOCogs" type="number" required value="${o?.cogs ?? 45}" class="w-full mt-1 rounded-xl border border-tan/40 px-2.5 py-2 text-sm font-bold" /></div>
           <div><label class="text-[11px] font-bold">નંગ ગણતરી</label><input id="edOUnits" type="number" required value="${o?.unitCount ?? 3}" class="w-full mt-1 rounded-xl border border-tan/40 px-2.5 py-2 text-sm font-bold" /></div>
+        </div>
+        <div class="space-y-1.5">
+          <label class="block text-[11px] font-bold text-choco">🔗 1 ઓફર વેચાય ત્યારે કયો સ્ટોક કપાય?</label>
+          ${renderStockPickerHtml('offer', defaultOfferDed)}
         </div>
       `, () => {
         const name = document.getElementById('edOName').value.trim();
         const price = Number(document.getElementById('edOPrice').value) || 0;
         const cogs = Number(document.getElementById('edOCogs').value) || 0;
         const unitCount = Math.max(1, parseInt(document.getElementById('edOUnits').value, 10) || 1);
+        const deductions = readStockPicker('offer');
         if (!name) return;
-        if (o) { o.name = name; o.price = price; o.cogs = cogs; o.unitCount = unitCount; }
-        else state.offers.push({ id: uid('offer'), emoji: '🔥', name, price, cogs, active: true, unitGroup: 'soup', unitCount, deductions: [{ stockId: 'cup', qty: unitCount }, { stockId: 'spoon', qty: unitCount }] });
+        if (o) { o.name = name; o.price = price; o.cogs = cogs; o.unitCount = unitCount; o.deductions = deductions; }
+        else state.offers.push({ id: uid('offer'), emoji: '🔥', name, price, cogs, active: true, unitGroup: 'soup', unitCount, deductions });
         saveSharedState();
         showToast('✅ ઓફર સેવ થઈ!');
       });
@@ -1823,10 +1948,37 @@
 
     function openStockItemModal(editId = null) {
       const st = editId ? state.stockItems.find((x) => x.id === editId) : null;
+      const targetSid = st ? st.id : null;
+      const bunMatch = targetSid ? (state.bunDeductions || []).find((d) => d && d.stockId === targetSid) : null;
+
+      const linkRowHtml = (type, id, label, match) => `
+        <div class="flex items-center justify-between gap-2 bg-creamSoft rounded-xl px-2.5 py-2 border border-tan/30">
+          <label class="flex items-center gap-2 text-xs font-bold text-choco min-w-0 flex-1 cursor-pointer">
+            <input type="checkbox" class="w-4 h-4 accent-choco shrink-0" data-link-chk="${type}" data-target-id="${escHtml(id)}" ${match ? 'checked' : ''} />
+            <span class="truncate">${label}</span>
+          </label>
+          <div class="flex items-center gap-1 shrink-0">
+            <span class="text-[10px] font-bold text-choco/60">×</span>
+            <input type="number" min="0.5" step="0.5" value="${match ? match.qty : 1}" data-link-qty="${type}" data-target-id="${escHtml(id)}"
+              oninput="const c=this.closest('.flex.items-center.justify-between').querySelector('[data-link-chk]'); if(c && Number(this.value)>0) c.checked=true;"
+              class="w-14 rounded-lg border border-tan/40 bg-white px-2 py-1 text-xs font-extrabold text-center text-choco" />
+          </div>
+        </div>`;
+
+      const menuRows = state.menuItems.map((m) => {
+        const match = targetSid ? (m.deductions || []).find((d) => d && d.stockId === targetSid) : null;
+        return linkRowHtml('menu', m.id, `${escHtml(m.emoji)} ${escHtml(m.name)}`, match);
+      }).join('');
+
+      const offerRows = state.offers.map((o) => {
+        const match = targetSid ? (o.deductions || []).find((d) => d && d.stockId === targetSid) : null;
+        return linkRowHtml('offer', o.id, `${escHtml(o.emoji || '🔥')} ${escHtml(o.name)}`, match);
+      }).join('');
+
       openEditorModal(st ? 'સ્ટોક આઈટમ એડિટ કરો' : 'નવો સ્ટોક આઈટમ ઉમેરો', `
         <div class="grid grid-cols-4 gap-2">
-          <div><label class="text-[11px] font-bold">ઈમોજી</label><input id="edSEmoji" value="${st?.emoji || '📦'}" class="w-full mt-1 rounded-xl border border-tan/40 px-2 py-2 text-center text-base" /></div>
-          <div class="col-span-3"><label class="text-[11px] font-bold">સ્ટોકનું નામ</label><input id="edSName" required value="${st?.name || ''}" placeholder="ઉદા: ટીસ્યુ પેપર" class="w-full mt-1 rounded-xl border border-tan/40 px-3 py-2 text-sm font-bold" /></div>
+          <div><label class="text-[11px] font-bold">ઈમોજી</label><input id="edSEmoji" value="${escHtml(st?.emoji || '📦')}" class="w-full mt-1 rounded-xl border border-tan/40 px-2 py-2 text-center text-base" /></div>
+          <div class="col-span-3"><label class="text-[11px] font-bold">સ્ટોકનું નામ</label><input id="edSName" required value="${escHtml(st?.name || '')}" placeholder="ઉદા: Paper Plate" class="w-full mt-1 rounded-xl border border-tan/40 px-3 py-2 text-sm font-bold" /></div>
         </div>
         <div class="grid grid-cols-3 gap-2">
           <div><label class="text-[11px] font-bold">હાલના નંગ</label><input id="edSQty" type="number" required value="${st?.qty ?? 50}" class="w-full mt-1 rounded-xl border border-tan/40 px-2 py-2 text-sm font-bold" /></div>
@@ -1835,12 +1987,21 @@
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div><label class="text-[11px] font-bold">1 પેકેટમાં નંગ</label><input id="edSPack" type="number" value="${st?.packSize ?? 25}" class="w-full mt-1 rounded-xl border border-tan/40 px-2.5 py-2 text-sm font-bold" /></div>
-          <div><label class="text-[11px] font-bold">યુનિટ નામ</label><input id="edSUnit" value="${st?.unitLabel || 'પેકેટ'}" class="w-full mt-1 rounded-xl border border-tan/40 px-2.5 py-2 text-sm font-bold" /></div>
+          <div><label class="text-[11px] font-bold">યુનિટ નામ</label><input id="edSUnit" value="${escHtml(st?.unitLabel || 'પેકેટ')}" class="w-full mt-1 rounded-xl border border-tan/40 px-2.5 py-2 text-sm font-bold" /></div>
         </div>
         <label class="flex items-center gap-2 text-xs font-bold pt-1">
           <input id="edSExtra" type="checkbox" ${st?.showInExtra ? 'checked' : ''} class="w-4 h-4 accent-choco" />
           <span>એક્સ્ટ્રા / વેસ્ટેજ શીટમાં બતાવો</span>
         </label>
+        <div class="pt-2 border-t border-tan/25 space-y-1.5">
+          <p class="text-[11px] font-extrabold text-choco">🔗 કઈ આઈટમ વેચાય ત્યારે આ સ્ટોક કપાય?</p>
+          <p class="text-[10px] text-choco/60">જેના પર ✓ કરશો, એ વેચાય એટલે આ સ્ટોક આપોઆપ કપાશે.</p>
+          <div class="space-y-1.5 max-h-44 overflow-y-auto no-scrollbar pr-0.5">
+            ${linkRowHtml('bun', 'bun_group', '🍔 બધા મસ્કા બન (All Flavors)', bunMatch)}
+            ${menuRows}
+            ${offerRows}
+          </div>
+        </div>
       `, () => {
         const emoji = document.getElementById('edSEmoji').value.trim() || '📦';
         const name = document.getElementById('edSName').value.trim();
@@ -1851,17 +2012,36 @@
         const unitLabel = document.getElementById('edSUnit').value.trim() || 'પેકેટ';
         const showInExtra = document.getElementById('edSExtra').checked;
         if (!name) return;
+        const savedId = st ? st.id : uid('st');
         if (st) {
           Object.assign(st, { emoji, name, qty, baseline: Math.max(st.baseline || qty, qty), alertLimit, unitCost, packSize, unitLabel, showInExtra });
         } else {
-          state.stockItems.push({ id: uid('st'), emoji, name, qty, baseline: Math.max(qty, 50), packSize, unitLabel, alertLimit, unitCost, showInExtra });
+          state.stockItems.push({ id: savedId, emoji, name, qty, baseline: Math.max(qty, 50), packSize, unitLabel, alertLimit, unitCost, showInExtra });
         }
+        const getLink = (type, id) => {
+          const chk = Array.from(document.querySelectorAll(`[data-link-chk="${type}"]`)).find((el) => el.dataset.targetId === id);
+          const qEl = Array.from(document.querySelectorAll(`[data-link-qty="${type}"]`)).find((el) => el.dataset.targetId === id);
+          return { checked: !!chk?.checked, qty: Math.max(0.5, Number(qEl?.value) || 1) };
+        };
+        const bunLink = getLink('bun', 'bun_group');
+        state.bunDeductions = upsertDeduction(state.bunDeductions, savedId, bunLink.checked, bunLink.qty);
+        state.menuItems.forEach((m) => {
+          const lnk = getLink('menu', m.id);
+          m.deductions = upsertDeduction(m.deductions, savedId, lnk.checked, lnk.qty);
+        });
+        state.offers.forEach((o) => {
+          const lnk = getLink('offer', o.id);
+          o.deductions = upsertDeduction(o.deductions, savedId, lnk.checked, lnk.qty);
+        });
         saveSharedState();
-        showToast('✅ સ્ટોક આઈટમ સેવ થઈ!');
+        showToast('✅ સ્ટોક આઈટમ અને લિંક સેવ થઈ!');
       });
     }
     function deleteStockItem(id) {
       state.stockItems = state.stockItems.filter((s) => s.id !== id);
+      state.bunDeductions = (state.bunDeductions || []).filter((d) => d && d.stockId !== id);
+      state.menuItems.forEach((m) => { m.deductions = (m.deductions || []).filter((d) => d && d.stockId !== id); });
+      state.offers.forEach((o) => { o.deductions = (o.deductions || []).filter((d) => d && d.stockId !== id); });
       saveSharedState();
       showToast('🗑️ સ્ટોક આઈટમ હટાવાઈ');
     }
@@ -2211,7 +2391,7 @@ Only allow admin actions (toggle_offer, update_price) if isAdmin is true; otherw
       const tgCfg = s.telegram || {};
       document.getElementById('tgActiveBadge').classList.toggle('hidden', !(tgCfg.enabled && tgCfg.botToken && tgCfg.chatId));
 
-      // 2. Home Unit-Count Strip (ONLY નંગ, NO ₹ sales/profit)
+      // 2. Home Unit-Count Strip (Compact 1-row pills, ONLY નંગ, NO ₹ sales/profit)
       const stripItems = [
         ...state.menuItems.filter((m) => m.active !== false).map((m) => ({
           emoji: m.emoji,
@@ -2221,9 +2401,9 @@ Only allow admin actions (toggle_offer, update_price) if isAdmin is true; otherw
         { emoji: '🍔', label: 'મસ્કા બન', count: unitCounts['bun_group'] || 0 },
       ];
       document.getElementById('homeUnitStrip').innerHTML = stripItems.map((it) => `
-        <div class="shrink-0 min-w-[105px] flex-1 bg-white rounded-2xl px-3 py-2.5 shadow-sm border border-tan/25 text-center">
-          <p class="text-[11px] font-bold text-choco/70 truncate">${it.emoji} ${it.label}</p>
-          <p class="text-xl font-extrabold text-choco mt-0.5">${it.count} <span class="text-[10px] font-bold text-choco/50">નંગ</span></p>
+        <div class="shrink-0 min-w-[92px] flex-1 bg-white rounded-xl px-2 py-1.5 shadow-sm border border-tan/25 flex items-center justify-between gap-1">
+          <span class="text-[10.5px] font-bold text-choco/75 truncate">${escHtml(it.emoji)} ${escHtml(it.label)}</span>
+          <span class="text-xs font-extrabold text-choco bg-creamSoft px-1.5 py-0.5 rounded-lg shrink-0">${it.count}</span>
         </div>
       `).join('');
 
@@ -2232,108 +2412,130 @@ Only allow admin actions (toggle_offer, update_price) if isAdmin is true; otherw
       const lowBanner = document.getElementById('lowStockBanner');
       if (lowItems.length > 0) {
         lowBanner.classList.remove('hidden');
-        document.getElementById('lowStockText').textContent = lowItems.map((st) => `${st.name}: ફક્ત ${st.qty} બાકી`).join(' • ');
+        document.getElementById('lowStockText').textContent = lowItems.map((st) => `${st.name}: ${st.qty} બાકી`).join(' • ');
       } else {
         lowBanner.classList.add('hidden');
       }
 
-      // 4. Auto-Adjusting Quick Entry Grid
+      // 4. Compact 2-Column Auto-Balancing Quick Entry Grid
       const showQuick = s.showSalesQuick !== false;
       const qNums = s.salesQuickNums || [2, 3, 5];
+      const activeMenus = state.menuItems.filter((m) => m.active !== false);
+      const activeOffers = state.offers.filter((o) => o.active);
       let cardsHtml = '';
 
       // Menu Items (Soup, Water, + custom items)
-      state.menuItems.filter((m) => m.active !== false).forEach((m) => {
+      activeMenus.forEach((m) => {
         cardsHtml += `
-          <div class="bg-creamSoft rounded-2xl p-3 border border-tan/35 flex flex-col justify-between gap-2 shadow-sm">
-            <button onclick="recordMenuSale('${m.id}', 1)" class="text-left active:scale-[0.98] transition">
-              <div class="flex items-center justify-between">
-                <span class="text-2xl">${m.emoji}</span>
-                <span class="px-2 py-0.5 rounded-lg bg-white text-[11px] font-extrabold text-choco border border-tan/30">₹${m.price}</span>
+          <div class="bg-creamSoft rounded-xl p-2 border border-tan/35 flex flex-col justify-between gap-1.5 shadow-sm">
+            <button onclick="recordMenuSale('${m.id}', 1)" class="text-left active:scale-[0.98] transition w-full">
+              <div class="flex items-center justify-between gap-1">
+                <div class="flex items-center gap-1 min-w-0">
+                  <span class="text-base leading-none shrink-0">${escHtml(m.emoji)}</span>
+                  <span class="text-[12px] font-extrabold text-choco leading-tight truncate">${escHtml(m.name)}</span>
+                </div>
+                <span class="px-1.5 py-0.5 rounded-md bg-white text-[10px] font-extrabold text-choco border border-tan/30 shrink-0">₹${m.price}</span>
               </div>
-              <p class="text-sm font-extrabold text-choco mt-1.5 leading-tight">${m.name}</p>
-              <p class="text-[10px] font-semibold text-choco/60">ટચ કરો = +1</p>
             </button>
-            <div class="flex gap-1 flex-wrap pt-1 border-t border-tan/20">
+            <div class="flex gap-1 ${qNums.length <= 3 ? 'flex-nowrap' : 'flex-wrap'} pt-1 border-t border-tan/20">
               ${showQuick ? qNums.map((n) => `
                 <button onclick="recordMenuSale('${m.id}', ${n})"
-                  class="flex-1 min-w-[34px] py-1.5 rounded-xl bg-white hover:bg-tanSoft border border-tan/35 text-[11px] font-extrabold text-choco active:scale-95 transition">+${n}</button>
+                  class="flex-1 min-w-0 py-1 px-0.5 rounded-lg bg-white hover:bg-tanSoft border border-tan/35 text-[10px] font-extrabold text-choco active:scale-95 transition whitespace-nowrap">+${n}</button>
               `).join('') : ''}
               <button onclick="openCustomMenuQty('${m.id}')"
-                class="px-2 py-1.5 rounded-xl bg-choco text-white text-[11px] font-extrabold active:scale-95 transition">+અન્ય</button>
+                class="px-1.5 py-1 rounded-lg bg-choco text-white text-[10px] font-extrabold active:scale-95 transition shrink-0 whitespace-nowrap">+અન્ય</button>
             </div>
           </div>`;
       });
 
       // Active Offers (Auto-hidden with no gap when OFF)
-      state.offers.filter((o) => o.active).forEach((o) => {
+      activeOffers.forEach((o) => {
         cardsHtml += `
           <button onclick="recordOfferSale('${o.id}')"
-            class="bg-gradient-to-br from-amber-100 to-tanSoft rounded-2xl p-3 border-2 border-tan text-left flex flex-col justify-between gap-2 shadow-sm active:scale-[0.97] transition">
-            <div class="flex items-center justify-between w-full">
-              <span class="text-2xl">${o.emoji || '🔥'}</span>
-              <span class="px-2 py-0.5 rounded-lg bg-choco text-white text-[10px] font-extrabold">ઓફર</span>
+            class="bg-gradient-to-br from-amber-100 to-tanSoft rounded-xl p-2 border border-tan text-left flex flex-col justify-between gap-1 shadow-sm active:scale-[0.97] transition">
+            <div class="flex items-center justify-between w-full gap-1">
+              <span class="text-base leading-none">${escHtml(o.emoji || '🔥')}</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-choco text-white text-[9px] font-extrabold">ઓફર</span>
             </div>
-            <div>
-              <p class="text-sm font-extrabold text-choco leading-tight">${o.name}</p>
-              <p class="text-[10px] font-bold text-choco/70 mt-0.5">1 ટચમાં એન્ટ્રી</p>
+            <div class="min-w-0">
+              <p class="text-[11.5px] font-extrabold text-choco leading-tight truncate">${escHtml(o.name)}</p>
+              <p class="text-[9.5px] font-bold text-choco/70 leading-tight">1 ટચમાં એન્ટ્રી</p>
             </div>
           </button>`;
       });
 
-      // Maska Bun 6-Flavor Card
+      // Maska Bun Card (Dynamic price range)
+      const bunPrices = state.bunFlavors.map((f) => Number(f.price) || 0).filter((p) => p > 0);
+      const bunRange = bunPrices.length ? `₹${Math.min(...bunPrices)}–₹${Math.max(...bunPrices)}` : '₹29–₹59';
       cardsHtml += `
         <button onclick="openBunModal()"
-          class="bg-creamSoft rounded-2xl p-3 border border-tan/35 text-left flex flex-col justify-between gap-2 shadow-sm active:scale-[0.97] transition">
-          <div class="flex items-center justify-between w-full">
-            <span class="text-2xl">🍔</span>
-            <span class="px-2 py-0.5 rounded-lg bg-white text-[10px] font-extrabold text-choco border border-tan/30">${state.bunFlavors.length} ફ્લેવર</span>
+          class="bg-creamSoft rounded-xl p-2 border border-tan/35 text-left flex flex-col justify-between gap-1 shadow-sm active:scale-[0.97] transition">
+          <div class="flex items-center justify-between w-full gap-1">
+            <span class="text-base leading-none">🍔</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-white text-[9.5px] font-extrabold text-choco border border-tan/30">${state.bunFlavors.length} ફ્લેવર</span>
           </div>
-          <div>
-            <p class="text-sm font-extrabold text-choco leading-tight">મસ્કા બન</p>
-            <p class="text-[10px] font-semibold text-choco/60 mt-0.5">₹29 થી ₹59 →</p>
+          <div class="min-w-0">
+            <p class="text-[11.5px] font-extrabold text-choco leading-tight">મસ્કા બન</p>
+            <p class="text-[9.5px] font-semibold text-choco/65 leading-tight">${bunRange} →</p>
           </div>
         </button>`;
 
-      // Extra Cup / Spoon Card
-      cardsHtml += `
+      // Extra Cup / Spoon Card (full-width sleek bar if cards before it are even -> zero awkward blank space!)
+      const extraFullSpan = (activeMenus.length + activeOffers.length + 1) % 2 === 0;
+      cardsHtml += extraFullSpan ? `
         <button onclick="openExtraModal()"
-          class="bg-stone-50 rounded-2xl p-3 border border-stone-200 text-left flex flex-col justify-between gap-2 shadow-sm active:scale-[0.97] transition">
-          <div class="flex items-center justify-between w-full">
-            <span class="text-2xl">🥄</span>
-            <span class="px-2 py-0.5 rounded-lg bg-white text-[10px] font-extrabold text-choco/70 border border-stone-200">એક્સ્ટ્રા</span>
+          class="col-span-2 bg-stone-50 rounded-xl px-2.5 py-2 border border-stone-200 flex items-center justify-between gap-2 shadow-sm active:scale-[0.98] transition">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="text-sm leading-none shrink-0">🥄</span>
+            <span class="text-[11.5px] font-extrabold text-choco truncate">એક્સ્ટ્રા કપ / ચમચી</span>
+            <span class="text-[9.5px] font-semibold text-choco/55 hidden sm:inline">• સ્ટોકમાંથી બાદ</span>
           </div>
-          <div>
-            <p class="text-sm font-extrabold text-choco leading-tight">એક્સ્ટ્રા કપ / ચમચી</p>
-            <p class="text-[10px] font-semibold text-choco/60 mt-0.5">સ્ટોકમાંથી બાદ કરો →</p>
+          <span class="px-2 py-0.5 rounded-md bg-white text-[9.5px] font-extrabold text-choco/75 border border-stone-200 shrink-0">એક્સ્ટ્રા →</span>
+        </button>` : `
+        <button onclick="openExtraModal()"
+          class="bg-stone-50 rounded-xl p-2 border border-stone-200 text-left flex flex-col justify-between gap-1 shadow-sm active:scale-[0.97] transition">
+          <div class="flex items-center justify-between w-full gap-1">
+            <span class="text-base leading-none">🥄</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-white text-[9px] font-extrabold text-choco/70 border border-stone-200">એક્સ્ટ્રા</span>
+          </div>
+          <div class="min-w-0">
+            <p class="text-[11.5px] font-extrabold text-choco leading-tight">એક્સ્ટ્રા / વેસ્ટેજ</p>
+            <p class="text-[9.5px] font-semibold text-choco/60 leading-tight">સ્ટોક બાદ →</p>
           </div>
         </button>`;
 
       document.getElementById('quickEntryGrid').innerHTML = cardsHtml;
 
-      // 5. Mini Live Stock Bars (Home)
+      // 5. Compact 2-Column Live Stock Bars (Home)
       document.getElementById('miniStockBars').innerHTML = state.stockItems.map((st) => {
         const pct = Math.min(100, Math.round((st.qty / Math.max(1, st.baseline || 100)) * 100));
         const isLow = st.qty <= st.alertLimit;
         const barColor = isLow ? 'bg-alertRed' : pct < 50 ? 'bg-amber-500' : 'bg-profit';
         return `
-          <div>
-            <div class="flex items-center justify-between text-xs mb-1">
-              <span class="font-bold text-choco">${st.emoji} ${st.name}</span>
-              <span class="font-extrabold ${isLow ? 'text-alertRed' : 'text-choco'}">${st.qty} બાકી ${isLow ? '⚠️' : ''}</span>
+          <div class="min-w-0">
+            <div class="flex items-center justify-between gap-1 text-[10px] mb-0.5">
+              <span class="font-bold text-choco truncate">${escHtml(st.emoji)} ${escHtml(st.name)}</span>
+              <span class="font-extrabold shrink-0 ${isLow ? 'text-alertRed' : 'text-choco'}">${st.qty}${isLow ? '⚠️' : ''}</span>
             </div>
-            <div class="w-full h-2 rounded-full bg-creamSoft overflow-hidden">
+            <div class="w-full h-1.5 rounded-full bg-creamSoft overflow-hidden">
               <div class="h-full rounded-full ${barColor} transition-all" style="width:${pct}%"></div>
             </div>
           </div>`;
       }).join('');
 
-      // 6. Recent Entries (Home + Report Log)
+      // 6. Recent Entries (Home shows latest 2 compact; Report shows full log)
+      const renderCompactTxRow = (tx) => `
+        <div class="flex items-center justify-between gap-2 bg-creamSoft/70 rounded-lg px-2 py-1 border border-tan/20">
+          <p class="text-[10.5px] font-bold text-choco truncate min-w-0">${escHtml(tx.desc)} <span class="text-choco/55 font-semibold">• ${escHtml(tx.member)}</span></p>
+          <span class="text-[10.5px] font-extrabold ${tx.type === 'stock' ? 'text-sky-700' : tx.type === 'extra' ? 'text-alertRed' : 'text-choco'} shrink-0 whitespace-nowrap">
+            ${tx.type === 'stock' ? `+${tx.qty}` : tx.type === 'extra' ? `-${tx.qty}` : `×${tx.qty}`}
+          </span>
+        </div>`;
       const renderTxRow = (tx) => `
         <div class="flex items-center justify-between bg-creamSoft/70 rounded-xl px-3 py-2 border border-tan/20">
           <div class="min-w-0">
-            <p class="text-xs font-extrabold text-choco truncate">${tx.desc} <span class="text-choco/65">×${tx.qty}</span></p>
-            <p class="text-[10px] font-semibold text-choco/55">👤 ${tx.member} • ${tx.time}</p>
+            <p class="text-xs font-extrabold text-choco truncate">${escHtml(tx.desc)} <span class="text-choco/65">×${tx.qty}</span></p>
+            <p class="text-[10px] font-semibold text-choco/55">👤 ${escHtml(tx.member)} • ${tx.time}</p>
           </div>
           <span class="text-xs font-extrabold ${tx.type === 'stock' ? 'text-sky-700' : tx.type === 'extra' ? 'text-alertRed' : 'text-choco'} shrink-0 ml-2">
             ${tx.type === 'stock' ? `+${tx.qty}` : tx.type === 'extra' ? `-${tx.qty}` : `×${tx.qty}`}
@@ -2342,10 +2544,10 @@ Only allow admin actions (toggle_offer, update_price) if isAdmin is true; otherw
       const recentEl = document.getElementById('recentTxList');
       const fullLogEl = document.getElementById('fullActivityLog');
       if (state.transactions.length === 0) {
-        recentEl.innerHTML = '<p class="text-xs text-choco/50 text-center py-4 font-medium">હજી સુધી કોઈ એન્ટ્રી નથી.</p>';
-        fullLogEl.innerHTML = recentEl.innerHTML;
+        recentEl.innerHTML = '<p class="text-[10.5px] text-choco/50 text-center py-1.5 font-medium">હજી સુધી કોઈ એન્ટ્રી નથી.</p>';
+        fullLogEl.innerHTML = '<p class="text-xs text-choco/50 text-center py-4 font-medium">હજી સુધી કોઈ એન્ટ્રી નથી.</p>';
       } else {
-        recentEl.innerHTML = state.transactions.slice(0, 6).map(renderTxRow).join('');
+        recentEl.innerHTML = state.transactions.slice(0, 2).map(renderCompactTxRow).join('');
         fullLogEl.innerHTML = state.transactions.map(renderTxRow).join('');
       }
 
@@ -2358,11 +2560,16 @@ Only allow admin actions (toggle_offer, update_price) if isAdmin is true; otherw
         return `
           <div class="bg-creamSoft rounded-2xl p-3 border ${isLow ? 'border-red-300' : 'border-tan/30'} space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <div>
-                <p class="text-sm font-extrabold text-choco">${st.emoji} ${st.name}</p>
+              <div class="min-w-0">
+                <p class="text-sm font-extrabold text-choco truncate">${escHtml(st.emoji)} ${escHtml(st.name)}</p>
                 <p class="text-[11px] font-bold ${isLow ? 'text-alertRed' : 'text-choco/60'}">${st.qty} બાકી • એલર્ટ ≤ ${st.alertLimit}</p>
+                ${(() => {
+                  const u = getStockUsageLabels(st.id);
+                  return u.length ? `<p class="text-[10px] font-bold text-profit mt-0.5 truncate">🔗 ${escHtml(u.join(' • '))}</p>` : '';
+                })()}
               </div>
-              <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${admin ? `<button onclick="openStockItemModal('${st.id}')" class="px-2 h-8 rounded-xl bg-white border border-tan/40 text-[10px] font-extrabold text-choco active:scale-90" title="એડિટ / આઈટમ જોડો">જોડો</button>` : ''}
                 <button onclick="adjustStockManual('${st.id}', -1)" class="w-8 h-8 rounded-xl bg-white border border-tan/40 font-extrabold text-choco active:scale-90">−</button>
                 <button onclick="adjustStockManual('${st.id}', 1)" class="w-8 h-8 rounded-xl bg-choco text-white font-extrabold active:scale-90">+</button>
               </div>
@@ -2458,14 +2665,18 @@ Only allow admin actions (toggle_offer, update_price) if isAdmin is true; otherw
       document.getElementById('settingsMenuList').innerHTML = state.menuItems.map((m) => `
         <div class="flex items-center justify-between bg-creamSoft rounded-xl px-3 py-2 border border-tan/25">
           <div>
-            <p class="text-xs font-extrabold text-choco">${m.emoji} ${m.name}</p>
+            <p class="text-xs font-extrabold text-choco">${escHtml(m.emoji)} ${escHtml(m.name)}</p>
             <p class="text-[10px] font-bold text-choco/60">ભાવ: ₹${m.price} • COGS: ₹${m.cogs}</p>
+            <p class="text-[10px] font-bold text-choco/70 mt-0.5">🔗 ${escHtml(formatDeductionsSummary(m.deductions))}</p>
           </div>
           <div class="flex gap-1.5">
             <button onclick="openMenuItemModal('${m.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-tan/40 text-[11px] font-bold">એડિટ</button>
             <button onclick="deleteMenuItem('${m.id}')" class="px-2 py-1 rounded-lg bg-alertBg text-alertRed text-[11px] font-bold">✕</button>
           </div>
         </div>`).join('');
+
+      const bunBadgeBox = document.getElementById('settingsBunStockBadges');
+      if (bunBadgeBox) bunBadgeBox.innerHTML = renderDeductionBadgesHtml(state.bunDeductions);
 
       document.getElementById('settingsFlavorList').innerHTML = state.bunFlavors.map((f) => `
         <div class="flex items-center justify-between bg-creamSoft rounded-xl px-3 py-2 border border-tan/25">
@@ -2482,8 +2693,9 @@ Only allow admin actions (toggle_offer, update_price) if isAdmin is true; otherw
       document.getElementById('settingsOfferList').innerHTML = state.offers.map((o) => `
         <div class="flex items-center justify-between bg-creamSoft rounded-xl px-3 py-2 border border-tan/25 gap-2">
           <div class="min-w-0">
-            <p class="text-xs font-extrabold text-choco truncate">${o.emoji || '🔥'} ${o.name}</p>
+            <p class="text-xs font-extrabold text-choco truncate">${escHtml(o.emoji || '🔥')} ${escHtml(o.name)}</p>
             <p class="text-[10px] font-bold text-choco/60">₹${o.price} • COGS ₹${o.cogs}</p>
+            <p class="text-[10px] font-bold text-choco/70 truncate mt-0.5">🔗 ${escHtml(formatDeductionsSummary(o.deductions))}</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button onclick="toggleOfferActive('${o.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${o.active ? 'bg-profit text-white' : 'bg-stone-300 text-choco'}">${o.active ? 'ON' : 'OFF'}</button>
@@ -2495,8 +2707,12 @@ Only allow admin actions (toggle_offer, update_price) if isAdmin is true; otherw
       document.getElementById('settingsStockList').innerHTML = state.stockItems.map((st) => `
         <div class="flex items-center justify-between bg-creamSoft rounded-xl px-3 py-2 border border-tan/25">
           <div>
-            <p class="text-xs font-extrabold text-choco">${st.emoji} ${st.name}</p>
+            <p class="text-xs font-extrabold text-choco">${escHtml(st.emoji)} ${escHtml(st.name)}</p>
             <p class="text-[10px] font-bold text-choco/60">બાકી: ${st.qty} • એલર્ટ ≤ ${st.alertLimit} • ₹${st.unitCost}/નંગ</p>
+            ${(() => {
+              const u = getStockUsageLabels(st.id);
+              return `<p class="text-[10px] font-bold ${u.length ? 'text-profit' : 'text-choco/45'} mt-0.5">${u.length ? '🔗 ' + escHtml(u.join(' • ')) : '🔗 કોઈ આઈટમ સાથે જોડેલ નથી'}</p>`;
+            })()}
           </div>
           <div class="flex gap-1.5">
             <button onclick="openStockItemModal('${st.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-tan/40 text-[11px] font-bold">એડિટ</button>
@@ -2571,6 +2787,7 @@ Only allow admin actions (toggle_offer, update_price) if isAdmin is true; otherw
       adjustStockManual,
       openMenuItemModal,
       deleteMenuItem,
+      openBunStockModal,
       openFlavorModal,
       deleteFlavor,
       openOfferModal,
